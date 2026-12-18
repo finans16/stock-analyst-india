@@ -242,6 +242,81 @@ if nse_file is not None:
                     display_data,
                     use_container_width=True
                 )
+                                # Compare NSE with Yahoo Finance
+
+                st.subheader("Yahoo Finance vs NSE Comparison")
+
+                target_date = pd.to_datetime(
+                    reliance_row["TradDt"].iloc[0]
+                ).date()
+
+                end_date = (
+                    pd.Timestamp(target_date) +
+                    pd.Timedelta(days=1)
+                ).strftime("%Y-%m-%d")
+
+                yahoo_data = yf.Ticker(
+                    "RELIANCE.NS"
+                ).history(
+                    start=str(target_date),
+                    end=end_date,
+                    auto_adjust=False
+                )
+
+                if yahoo_data.empty:
+
+                    st.error(
+                        "Yahoo Finance data unavailable for this date."
+                    )
+
+                else:
+
+                    yahoo_row = yahoo_data.iloc[-1]
+
+                    nse_row = reliance_row.iloc[0]
+
+                    comparisons = []
+
+                    fields = {
+                        "Open": "OpnPric",
+                        "High": "HghPric",
+                        "Low": "LwPric",
+                        "Close": "ClsPric",
+                        "Volume": "TtlTradgVol"
+                    }
+
+                    for field, nse_column in fields.items():
+
+                        nse_value = float(nse_row[nse_column])
+                        yahoo_value = float(yahoo_row[field])
+
+                        if field == "Volume":
+                            match = int(nse_value) == int(yahoo_value)
+                        else:
+                            match = abs(nse_value - yahoo_value) <= 0.01
+
+                        comparisons.append({
+                            "Metric": field,
+                            "NSE": nse_value,
+                            "Yahoo Finance": yahoo_value,
+                            "Status": "MATCH" if match else "MISMATCH"
+                        })
+
+                    comparison_df = pd.DataFrame(comparisons)
+
+                    st.dataframe(
+                        comparison_df,
+                        hide_index=True,
+                        use_container_width=True
+                    )
+
+                    if all(
+                        item["Status"] == "MATCH"
+                        for item in comparisons
+                    ):
+                        st.success("All five metrics match!")
+                    else:
+                        st.error("Data mismatch detected!")
 
     except Exception as e:
         st.error(f"Unable to read NSE file: {e}")
