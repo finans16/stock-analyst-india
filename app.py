@@ -33,6 +33,28 @@ if st.button("Fetch RELIANCE Historical Data"):
 
             st.success("Market data retrieved successfully!")
 
+            fetched_at = datetime.now(
+    ZoneInfo("Asia/Kolkata")
+)
+
+st.subheader("Data Information")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.metric("Data Source", "Yahoo Finance")
+
+with col2:
+    st.metric(
+        "Last Retrieved (IST)",
+        fetched_at.strftime("%d-%m-%Y %I:%M:%S %p")
+    )
+
+st.caption(
+    "Retrieval time indicates when this app fetched the data. "
+    "It does not confirm the exact time of the market quote."
+)
+
             st.subheader("Completed Trading Sessions")
 
             if not completed_data.empty:
