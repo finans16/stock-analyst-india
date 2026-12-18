@@ -246,40 +246,39 @@ if nse_files:
                     display_data,
                     use_container_width=True
                 )
-                                # Compare NSE with Yahoo Finance
+                                                # Compare multiple dates: NSE vs Yahoo Finance
 
                 st.subheader("Yahoo Finance vs NSE Comparison")
 
-                target_date = pd.to_datetime(
-                    reliance_row["TradDt"].iloc[0]
-                ).date()
+                reliance_row = reliance_row.copy()
 
-                end_date = (
-                    pd.Timestamp(target_date) +
-                    pd.Timedelta(days=1)
-                ).strftime("%Y-%m-%d")
+                reliance_row["ParsedDate"] = pd.to_datetime(
+                    reliance_row["TradDt"]
+                ).dt.date
+
+                min_date = min(reliance_row["ParsedDate"])
+                max_date = max(reliance_row["ParsedDate"])
 
                 yahoo_data = yf.Ticker(
                     "RELIANCE.NS"
                 ).history(
-                    start=str(target_date),
-                    end=end_date,
+                    start=str(min_date),
+                    end=str(
+                        pd.Timestamp(max_date) +
+                        pd.Timedelta(days=1)
+                    ),
                     auto_adjust=False
                 )
 
                 if yahoo_data.empty:
 
                     st.error(
-                        "Yahoo Finance data unavailable for this date."
+                        "Yahoo Finance data unavailable."
                     )
 
                 else:
 
-                    yahoo_row = yahoo_data.iloc[-1]
-
-                    nse_row = reliance_row.iloc[0]
-
-                    comparisons = []
+                    comparison_results = []
 
                     fields = {
                         "Open": "OpnPric",
@@ -289,24 +288,55 @@ if nse_files:
                         "Volume": "TtlTradgVol"
                     }
 
-                    for field, nse_column in fields.items():
+                    for _, nse_row in reliance_row.iterrows():
 
-                        nse_value = float(nse_row[nse_column])
-                        yahoo_value = float(yahoo_row[field])
+                        target_date = nse_row["ParsedDate"]
 
-                        if field == "Volume":
-                            match = int(nse_value) == int(yahoo_value)
-                        else:
-                            match = abs(nse_value - yahoo_value) <= 0.01
+                        yahoo_match = yahoo_data[
+                            yahoo_data.index.date == target_date
+                        ]
 
-                        comparisons.append({
-                            "Metric": field,
-                            "NSE": nse_value,
-                            "Yahoo Finance": yahoo_value,
-                            "Status": "MATCH" if match else "MISMATCH"
-                        })
+                        for field, nse_column in fields.items():
 
-                    comparison_df = pd.DataFrame(comparisons)
+                            nse_value = float(nse_row[nse_column])
+
+                            if yahoo_match.empty:
+
+                                yahoo_value = None
+                                status = "NOT AVAILABLE"
+
+                            else:
+
+                                yahoo_value = float(
+                                    yahoo_match.iloc[0][field]
+                                )
+
+                                if field == "Volume":
+                                    match = (
+                                        int(nse_value) ==
+                                        int(yahoo_value)
+                                    )
+                                else:
+                                    match = (
+                                        abs(nse_value - yahoo_value)
+                                        <= 0.01
+                                    )
+
+                                status = (
+                                    "MATCH" if match else "MISMATCH"
+                                )
+
+                            comparison_results.append({
+                                "Date": str(target_date),
+                                "Metric": field,
+                                "NSE": nse_value,
+                                "Yahoo Finance": yahoo_value,
+                                "Status": status
+                            })
+
+                    comparison_df = pd.DataFrame(
+                        comparison_results
+                    )
 
                     st.dataframe(
                         comparison_df,
@@ -314,13 +344,49 @@ if nse_files:
                         use_container_width=True
                     )
 
-                    if all(
-                        item["Status"] == "MATCH"
-                        for item in comparisons
-                    ):
-                        st.success("All five metrics match!")
+                    matched = (
+                        comparison_df["Status"] == "MATCH"
+                    ).sum()
+
+                    mismatched = (
+                        comparison_df["Status"] == "MISMATCH"
+                    ).sum()
+
+                    unavailable = (
+                        comparison_df["Status"] == "NOT AVAILABLE"
+                    ).sum()
+
+                    compared = matched + mismatched
+
+                    st.subheader("Validation Summary")
+
+                    col1, col2, col3 = st.columns(3)
+
+                    col1.metric("Matched", int(matched))
+                    col2.metric("Mismatched", int(mismatched))
+                    col3.metric("Unavailable", int(unavailable))
+
+                    if compared > 0:
+
+                        accuracy = matched / compared * 100
+
+                        st.metric(
+                            "Comparison Match Rate",
+                            f"{accuracy:.2f}%"
+                        )
+
+                    if mismatched > 0:
+                        st.error("Data discrepancies detected.")
+
+                    elif unavailable > 0:
+                        st.warning(
+                            "Some Yahoo Finance records were unavailable."
+                        )
+
                     else:
-                        st.error("Data mismatch detected!")
+                        st.success(
+                            "All available comparisons match!"
+                        )
 
     except Exception as e:
         st.error(f"Unable to read NSE file: {e}")
