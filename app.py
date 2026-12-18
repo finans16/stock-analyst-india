@@ -12,7 +12,7 @@ if st.button("Fetch RELIANCE Historical Data"):
 
     try:
         ticker = yf.Ticker("RELIANCE.NS")
-        data = ticker.history(period="5d")
+        data = ticker.history(period="10d")
 
         if data.empty:
             st.warning("No historical data received.")
