@@ -216,13 +216,24 @@ if nse_files:
             st.error(f"Missing columns: {missing}")
 
         else:
+            available_symbols = sorted(
+                nse_data.loc[
+                nse_data["SctySrs"] == "EQ",
+                "TckrSymb"
+                ].dropna().unique()
+            )
+            
+            selected_symbol = st.selectbox(
+                "Select NSE Stock to Validate",
+                available_symbols
+            )
+            
             reliance_row = nse_data[
-                (nse_data["TckrSymb"] == "RELIANCE") &
-                (nse_data["SctySrs"] == "EQ")
+            (nse_data["TckrSymb"] == selected_symbol) &
+            (nse_data["SctySrs"] == "EQ")
             ]
-
             if reliance_row.empty:
-                st.warning("Reliance Industries not found.")
+                st.warning(f"{selected_symbol} not found.")
 
             else:
                 st.success(
@@ -266,7 +277,7 @@ if nse_files:
                 ).strftime("%Y-%m-%d")
                 
                 yahoo_data = yf.Ticker(
-                    "RELIANCE.NS"
+                    f"{selected_symbol}.NS"
                 ).history(
                     start=yahoo_start,
                     end=yahoo_end,
