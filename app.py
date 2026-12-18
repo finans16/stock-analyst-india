@@ -1,4 +1,5 @@
-
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import streamlit as st
 import yfinance as yf
 
@@ -16,15 +17,51 @@ if st.button("Fetch RELIANCE Historical Data"):
             st.warning("No historical data received.")
 
         else:
+            # Convert dates to Indian Standard Time
+            if data.index.tz is not None:
+                data.index = data.index.tz_convert("Asia/Kolkata")
+            else:
+                data.index = data.index.tz_localize("Asia/Kolkata")
+
+            today = datetime.now(
+                ZoneInfo("Asia/Kolkata")
+            ).date()
+
+            # Separate today's data from previous sessions
+            completed_data = data[data.index.date < today]
+            current_data = data[data.index.date == today]
+
             st.success("Market data retrieved successfully!")
 
-            st.dataframe(
-                data[["Open", "High", "Low", "Close", "Volume"]]
-            )
+            st.subheader("Completed Trading Sessions")
+
+            if not completed_data.empty:
+                st.dataframe(
+                    completed_data[
+                        ["Open", "High", "Low", "Close", "Volume"]
+                    ]
+                )
+            else:
+                st.info("No previous trading-session data available.")
+
+            st.subheader("Today's Trading Data")
+
+            if not current_data.empty:
+                st.warning(
+                    "Today's candle is provisional. "
+                    "Its values may change during the trading session."
+                )
+
+                st.dataframe(
+                    current_data[
+                        ["Open", "High", "Low", "Close", "Volume"]
+                    ]
+                )
+            else:
+                st.info("No trading data available for today yet.")
 
     except Exception as e:
         st.error(f"Data retrieval failed: {e}")
-
 st.set_page_config(
     page_title="Stock Analyst AI - India",
     page_icon="📈",
