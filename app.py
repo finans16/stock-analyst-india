@@ -358,6 +358,36 @@ if nse_files:
                         use_container_width=True
                     )
 
+                    st.subheader("Date-wise Validation Summary")
+                    date_summary = (
+                        comparison_df
+                        .groupby(["Date", "Status"])
+                        .size()
+                        .unstack(fill_value=0)
+                    )
+                    
+                    for status in ["MATCH", "MISMATCH", "NOT AVAILABLE"]:
+                        if status not in date_summary.columns:
+                            date_summary[status] = 0
+                            
+                            date_summary = date_summary[
+                            ["MATCH", "MISMATCH", "NOT AVAILABLE"]
+                            ]
+                            
+                            date_summary["Match Rate"] = (
+                                date_summary["MATCH"] /
+                                (
+                                    date_summary["MATCH"] +
+                                    date_summary["MISMATCH"]
+                                ).replace(0, pd.NA) * 100
+                            ).round(2)
+                            
+                            st.dataframe(
+                                date_summary.reset_index(),
+                                hide_index=True,
+                                use_container_width=True
+                            )
+
                     matched = (
                         comparison_df["Status"] == "MATCH"
                     ).sum()
