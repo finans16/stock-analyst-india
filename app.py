@@ -3,6 +3,28 @@ import streamlit as st
 import yfinance as yf
 
 st.write("yfinance installed successfully!")
+
+st.subheader("Market Data Connection Test")
+
+if st.button("Fetch RELIANCE Historical Data"):
+
+    try:
+        ticker = yf.Ticker("RELIANCE.NS")
+        data = ticker.history(period="5d")
+
+        if data.empty:
+            st.warning("No historical data received.")
+
+        else:
+            st.success("Market data retrieved successfully!")
+
+            st.dataframe(
+                data[["Open", "High", "Low", "Close", "Volume"]]
+            )
+
+    except Exception as e:
+        st.error(f"Data retrieval failed: {e}")
+
 st.set_page_config(
     page_title="Stock Analyst AI - India",
     page_icon="📈",
