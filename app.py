@@ -260,14 +260,16 @@ if nse_files:
                 min_date = min(reliance_row["ParsedDate"])
                 max_date = max(reliance_row["ParsedDate"])
 
+                yahoo_start = min_date.strftime("%Y-%m-%d")
+                yahoo_end = (
+                    pd.Timestamp(max_date) + pd.Timedelta(days=1)
+                ).strftime("%Y-%m-%d")
+                
                 yahoo_data = yf.Ticker(
                     "RELIANCE.NS"
                 ).history(
-                    start=str(min_date),
-                    end=str(
-                        pd.Timestamp(max_date) +
-                        pd.Timedelta(days=1)
-                    ),
+                    start=yahoo_start,
+                    end=yahoo_end,
                     auto_adjust=False
                 )
 
