@@ -390,4 +390,4 @@ if nse_files:
                         )
 
     except Exception as e:
-        st.error(f"Unable to read NSE file: {e}")
+        st.exception(e)
