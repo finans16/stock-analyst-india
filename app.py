@@ -1,6 +1,8 @@
 
 import streamlit as st
+import yfinance as yf
 
+st.write("yfinance installed successfully!")
 st.set_page_config(
     page_title="Stock Analyst AI - India",
     page_icon="📈",
