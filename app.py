@@ -7,6 +7,7 @@ st.write("yfinance installed successfully!")
 
 st.subheader("Market Data Connection Test")
 
+
 if st.button("Fetch RELIANCE Historical Data"):
 
     try:
@@ -33,28 +34,30 @@ if st.button("Fetch RELIANCE Historical Data"):
 
             st.success("Market data retrieved successfully!")
 
+            # Data Information
             fetched_at = datetime.now(
-    ZoneInfo("Asia/Kolkata")
-)
+                ZoneInfo("Asia/Kolkata")
+            )
 
-st.subheader("Data Information")
+            st.subheader("Data Information")
 
-col1, col2 = st.columns(2)
+            col1, col2 = st.columns(2)
 
-with col1:
-    st.metric("Data Source", "Yahoo Finance")
+            with col1:
+                st.metric("Data Source", "Yahoo Finance")
 
-with col2:
-    st.metric(
-        "Last Retrieved (IST)",
-        fetched_at.strftime("%d-%m-%Y %I:%M:%S %p")
-    )
+            with col2:
+                st.metric(
+                    "Last Retrieved (IST)",
+                    fetched_at.strftime("%d-%m-%Y %I:%M:%S %p")
+                )
 
-st.caption(
-    "Retrieval time indicates when this app fetched the data. "
-    "It does not confirm the exact time of the market quote."
-)
+            st.caption(
+                "Retrieval time indicates when this app fetched the data. "
+                "It does not confirm the exact time of the market quote."
+            )
 
+            # Completed Trading Sessions
             st.subheader("Completed Trading Sessions")
 
             if not completed_data.empty:
@@ -66,6 +69,7 @@ st.caption(
             else:
                 st.info("No previous trading-session data available.")
 
+            # Today's Trading Data
             st.subheader("Today's Trading Data")
 
             if not current_data.empty:
@@ -81,6 +85,9 @@ st.caption(
                 )
             else:
                 st.info("No trading data available for today yet.")
+
+    except Exception as e:
+        st.error(f"Data retrieval failed: {e}")
 
     except Exception as e:
         st.error(f"Data retrieval failed: {e}")
