@@ -182,15 +182,19 @@ st.divider()
 
 st.header("NSE Data Validation")
 
-nse_file = st.file_uploader(
-    "Upload NSE Bhavcopy CSV",
-    type=["csv"]
+nse_files = st.file_uploader(
+    "Upload NSE Bhavcopy CSV Files",
+    type=["csv"],
+    accept_multiple_files=True
 )
 
-if nse_file is not None:
+if nse_files:
 
     try:
-        nse_data = pd.read_csv(nse_file)
+        nse_data = pd.concat(
+            [pd.read_csv(file) for file in nse_files],
+            ignore_index=True
+        )
 
         required_columns = [
             "TradDt",
