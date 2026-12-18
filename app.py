@@ -2,6 +2,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import streamlit as st
 import yfinance as yf
+import pandas as pd
 
 st.write("yfinance installed successfully!")
 
@@ -176,3 +177,71 @@ st.caption(
     "Research and decision-support tool. "
     "Not investment advice."
 )
+
+st.divider()
+
+st.header("NSE Data Validation")
+
+nse_file = st.file_uploader(
+    "Upload NSE Bhavcopy CSV",
+    type=["csv"]
+)
+
+if nse_file is not None:
+
+    try:
+        nse_data = pd.read_csv(nse_file)
+
+        required_columns = [
+            "TradDt",
+            "TckrSymb",
+            "SctySrs",
+            "OpnPric",
+            "HghPric",
+            "LwPric",
+            "ClsPric",
+            "TtlTradgVol"
+        ]
+
+        missing = [
+            col for col in required_columns
+            if col not in nse_data.columns
+        ]
+
+        if missing:
+            st.error(f"Missing columns: {missing}")
+
+        else:
+            reliance_row = nse_data[
+                (nse_data["TckrSymb"] == "RELIANCE") &
+                (nse_data["SctySrs"] == "EQ")
+            ]
+
+            if reliance_row.empty:
+                st.warning("Reliance Industries not found.")
+
+            else:
+                st.success(
+                    "NSE Bhavcopy uploaded successfully!"
+                )
+
+                display_data = reliance_row[
+                    required_columns
+                ].rename(columns={
+                    "TradDt": "Date",
+                    "TckrSymb": "Symbol",
+                    "SctySrs": "Series",
+                    "OpnPric": "Open",
+                    "HghPric": "High",
+                    "LwPric": "Low",
+                    "ClsPric": "Close",
+                    "TtlTradgVol": "Volume"
+                })
+
+                st.dataframe(
+                    display_data,
+                    use_container_width=True
+                )
+
+    except Exception as e:
+        st.error(f"Unable to read NSE file: {e}")
