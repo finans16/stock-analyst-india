@@ -253,9 +253,9 @@ if nse_files:
                 reliance_row = reliance_row.copy()
 
                 reliance_row["ParsedDate"] = pd.to_datetime(
-                    reliance_row["TradDt"]
+                    reliance_row["TradDt"],
+                    errors="coerce"
                 ).dt.date
-
                 min_date = min(reliance_row["ParsedDate"])
                 max_date = max(reliance_row["ParsedDate"])
 
