@@ -4,6 +4,57 @@ import streamlit as st
 import yfinance as yf
 import pandas as pd
 import requests
+import zipfile
+from io import BytesIO
+
+def fetch_nse_bhavcopy(trading_date):
+
+    date_str = pd.Timestamp(trading_date).strftime("%Y%m%d")
+
+    url = (
+        "https://nsearchives.nseindia.com/content/cm/"
+        f"BhavCopy_NSE_CM_0_0_0_{date_str}_F_0000.csv.zip"
+    )
+
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "*/*",
+        "Referer": "https://www.nseindia.com/"
+    }
+
+    response = requests.get(
+        url,
+        headers=headers,
+        timeout=30
+    )
+
+    response.raise_for_status()
+
+    if not response.content.startswith(b"PK"):
+        raise ValueError(
+            "NSE did not return a valid ZIP file."
+        )
+
+    with zipfile.ZipFile(BytesIO(response.content)) as archive:
+
+        csv_files = [
+            name for name in archive.namelist()
+            if name.lower().endswith(".csv")
+        ]
+
+        if not csv_files:
+            raise ValueError(
+                "No CSV file found inside NSE Bhavcopy ZIP."
+            )
+
+        with archive.open(csv_files[0]) as csv_file:
+            bhavcopy_data = pd.read_csv(csv_file)
+
+    return bhavcopy_data
+
 
 @st.cache_data(ttl=86400)
 def fetch_nse_holidays(year):
