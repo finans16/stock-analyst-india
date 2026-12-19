@@ -5,6 +5,7 @@ import yfinance as yf
 import pandas as pd
 import requests
 
+@st.cache_data(ttl=86400)
 def fetch_nse_holidays(year):
     url = (
         "https://www.nseindia.com/api/"
