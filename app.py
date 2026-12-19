@@ -487,6 +487,11 @@ if nse_files:
                     ).date()
                 )
 
+                st.write(
+                    f"Latest available NSE data: "
+                    f"**{latest_available_date.strftime('%d-%m-%Y')}**"
+                )
+
                 holiday_dates = pd.DatetimeIndex([])
                 calendar_loaded = True
 
@@ -508,6 +513,7 @@ if nse_files:
                         break
 
                 if calendar_loaded:
+
                     expected_trading_dates = pd.bdate_range(
                         start=latest_available_date + pd.Timedelta(days=1),
                         end=today
@@ -526,55 +532,33 @@ if nse_files:
 
                     if stale_sessions == 0:
                         st.success("NSE data is up to date.")
+
                     elif stale_sessions == 1:
                         st.warning(
                             "NSE data is 1 trading session old."
                         )
+
                     elif stale_sessions <= 3:
                         st.warning(
                             f"NSE data is {stale_sessions} trading sessions old."
                         )
+
                     else:
                         st.error(
                             f"NSE data is {stale_sessions} trading sessions old. "
                             "Data is too old for reliable short-term analysis."
                         )
+
                 else:
                     st.warning(
                         "Data freshness could not be verified because "
                         "the NSE holiday calendar was unavailable."
                     )
 
-
-                stale_sessions = len(expected_trading_dates)
-
-                st.write(
-                    f"Latest available NSE data: "
-                    f"**{latest_available_date.strftime('%d-%m-%Y')}**"
-                )
-
-                st.metric(
-                    "Trading Sessions Behind",
-                    stale_sessions
-                )
-
-                if stale_sessions == 0:
-                    st.success("NSE data is up to date.")
-                elif stale_sessions == 1:
-                    st.warning("NSE data is 1 trading session old.")
-                elif stale_sessions <= 3:
-                    st.warning(
-                        f"NSE data is {stale_sessions} trading sessions old."
-                    )
-                else:
-                    st.error(
-                        f"NSE data is {stale_sessions} trading sessions old. "
-                        "Data is too old for reliable short-term analysis."
-                    )
-
             else:
                 st.warning("No valid NSE trading dates available.")
 
+            
             
             available_symbols = sorted(
                 nse_data.loc[
