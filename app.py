@@ -179,6 +179,18 @@ if st.button("Test NSE Bhavcopy Download"):
             ].head(10),
             use_container_width=True
         )
+
+        # THE NEW RELIANCE VERIFICATION CODE
+        reliance_standardized = nse_equity_data[
+        nse_equity_data["Symbol"] == "RELIANCE"
+        ]
+        st.subheader("Reliance Standardized Price Verification")
+        st.dataframe(
+            reliance_standardized[
+            ["Date", "Symbol", "Open", "High", "Low", "Close"]
+            ],
+            use_container_width=True
+        )
         
         st.subheader("Reliance Equity Verification")
         st.write(f"Reliance records found: {len(reliance_data)}")
