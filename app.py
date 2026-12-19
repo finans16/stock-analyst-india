@@ -333,13 +333,36 @@ if nse_files:
 
             if len(available_dates) >= 2:
 
+                nse_holidays_2026 = pd.to_datetime([
+                    "2026-01-15",
+                    "2026-01-26",
+                    "2026-03-03",
+                    "2026-03-26",
+                    "2026-03-31",
+                    "2026-04-03",
+                    "2026-04-14",
+                    "2026-05-01",
+                    "2026-05-28",
+                    "2026-06-26",
+                    "2026-09-14",
+                    "2026-10-02",
+                    "2026-10-20",
+                    "2026-11-10",
+                    "2026-11-24",
+                    "2026-12-25"
+                ])
+
                 expected_weekdays = pd.date_range(
                     start=available_dates.min(),
                     end=available_dates.max(),
                     freq="B"
                 )
 
-                missing_dates = expected_weekdays.difference(
+                expected_trading_dates = expected_weekdays.difference(
+                    nse_holidays_2026
+                )
+
+                missing_dates = expected_trading_dates.difference(
                     available_dates
                 )
 
