@@ -220,6 +220,40 @@ if nse_files:
                 use_container_width=True
             )
 
+        st.subheader("OHLC Data Integrity Check")
+
+        invalid_ohlc = nse_data[
+            (nse_data["HghPric"] < nse_data["LwPric"]) |
+            (nse_data["HghPric"] < nse_data["OpnPric"]) |
+            (nse_data["HghPric"] < nse_data["ClsPric"]) |
+            (nse_data["LwPric"] > nse_data["OpnPric"]) |
+            (nse_data["LwPric"] > nse_data["ClsPric"]) |
+            (nse_data["TtlTradgVol"] < 0)
+        ]
+
+        if invalid_ohlc.empty:
+            st.success("All OHLC and volume integrity checks passed.")
+        else:
+            st.warning(
+                f"{len(invalid_ohlc)} records failed integrity checks."
+            )
+
+            st.dataframe(
+                invalid_ohlc[
+                    [
+                        "TradDt",
+                        "TckrSymb",
+                        "OpnPric",
+                        "HghPric",
+                        "LwPric",
+                        "ClsPric",
+                        "TtlTradgVol"
+                    ]
+                ],
+                hide_index=True,
+                use_container_width=True
+            )
+
         required_columns = [
             "TradDt",
             "TckrSymb",
