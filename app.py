@@ -3,6 +3,60 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 import yfinance as yf
 import pandas as pd
+import requests
+
+def fetch_nse_holidays(year):
+    url = (
+        "https://www.nseindia.com/api/"
+        f"holiday-master?type=trading&year={year}"
+    )
+
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/json, text/javascript, */*",
+        "Referer": (
+            "https://www.nseindia.com/"
+            "resources/exchange-communication-holidays"
+        )
+    }
+
+    session = requests.Session()
+
+    session.get(
+        "https://www.nseindia.com/",
+        headers=headers,
+        timeout=20
+    )
+
+    response = session.get(
+        url,
+        headers=headers,
+        timeout=20
+    )
+
+    response.raise_for_status()
+
+    holiday_data = response.json()
+
+    if "CM" not in holiday_data:
+        raise ValueError("NSE Capital Market holiday data not found.")
+
+    holidays = pd.to_datetime(
+        [
+            item["tradingDate"]
+            for item in holiday_data["CM"]
+        ],
+        format="%d-%b-%Y",
+        errors="coerce"
+    )
+
+    if holidays.isna().any():
+        raise ValueError("Some NSE holiday dates could not be parsed.")
+
+    return holidays.normalize()
 
 st.write("yfinance installed successfully!")
 
