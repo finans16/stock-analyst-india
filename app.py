@@ -152,6 +152,18 @@ if st.button("Test NSE Bhavcopy Download"):
             bhavcopy_data.head(5),
             use_container_width=True
         )
+        
+        reliance_data = bhavcopy_data[
+        (bhavcopy_data["TckrSymb"] == "RELIANCE") &
+        (bhavcopy_data["SctySrs"] == "EQ")
+        ]
+        
+        st.subheader("Reliance Equity Verification")
+        st.write(f"Reliance records found: {len(reliance_data)}")
+        st.dataframe(
+            reliance_data,
+            use_container_width=True
+        )
 
     except Exception as e:
         st.error(f"NSE Bhavcopy download failed: {e}")
