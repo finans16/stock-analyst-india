@@ -432,7 +432,29 @@ st.caption(
 st.divider()
 
 st.header("NSE Data Validation")
+st.subheader("NSE Data Source")
 
+nse_source = st.radio(
+    "Choose NSE data source:",
+    ["Manual CSV Upload", "Automatic NSE Download"],
+    horizontal=True
+)
+
+if nse_source == "Automatic NSE Download":
+
+    today = datetime.now(
+        ZoneInfo("Asia/Kolkata")
+    ).date()
+
+    selected_date_range = st.date_input(
+        "Select NSE Bhavcopy Date Range",
+        value=(
+            today - pd.Timedelta(days=7),
+            today
+        ),
+        max_value=today
+    )
+    
 nse_files = st.file_uploader(
     "Upload NSE Bhavcopy CSV Files",
     type=["csv"],
