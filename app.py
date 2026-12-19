@@ -408,65 +408,65 @@ if nse_files:
                 equity_data["ParsedDate"].dropna().dt.normalize().unique()
             ).sort_values()
 
+            
             if len(available_dates) >= 2:
 
-                nse_holidays_2026 = pd.to_datetime([
-                    "2026-01-15",
-                    "2026-01-26",
-                    "2026-03-03",
-                    "2026-03-26",
-                    "2026-03-31",
-                    "2026-04-03",
-                    "2026-04-14",
-                    "2026-05-01",
-                    "2026-05-28",
-                    "2026-06-26",
-                    "2026-09-14",
-                    "2026-10-02",
-                    "2026-10-20",
-                    "2026-11-10",
-                    "2026-11-24",
-                    "2026-12-25"
-                ])
+                holiday_dates = pd.DatetimeIndex([])
+                calendar_loaded = True
 
-                expected_weekdays = pd.date_range(
-                    start=available_dates.min(),
-                    end=available_dates.max(),
-                    freq="B"
-                )
+                first_year = available_dates.min().year
+                last_year = available_dates.max().year
 
-                expected_trading_dates = expected_weekdays.difference(
-                    nse_holidays_2026
-                )
+                for year in range(first_year, last_year + 1):
+                    try:
+                        yearly_holidays = fetch_nse_holidays(year)
+                        holiday_dates = holiday_dates.union(
+                            yearly_holidays
+                        )
+                    except Exception as e:
+                        calendar_loaded = False
+                        st.error(
+                            f"Could not retrieve NSE holiday calendar "
+                            f"for {year}: {e}"
+                        )
+                        break
 
-                missing_dates = expected_trading_dates.difference(
-                    available_dates
-                )
+                if calendar_loaded:
 
-                if len(missing_dates) == 0:
-                    st.success(
-                        "No missing weekdays detected in the uploaded date range."
-                    )
-                else:
-                    st.warning(
-                        f"{len(missing_dates)} potential missing weekday dates detected."
+                    expected_weekdays = pd.date_range(
+                        start=available_dates.min(),
+                        end=available_dates.max(),
+                        freq="B"
                     )
 
-                    st.write(
-                        "These dates may be NSE trading holidays. "
-                        "Verify them against the official NSE holiday calendar."
+                    expected_trading_dates = expected_weekdays.difference(
+                        holiday_dates
                     )
 
-                    st.dataframe(
-                        pd.DataFrame({
-                            "Potential Missing Date": [
-                                date.strftime("%d-%m-%Y")
-                                for date in missing_dates
-                            ]
-                        }),
-                        hide_index=True,
-                        use_container_width=True
+                    missing_dates = expected_trading_dates.difference(
+                        available_dates
                     )
+
+                    if len(missing_dates) == 0:
+                        st.success(
+                            "No missing trading dates detected."
+                        )
+                    else:
+                        st.warning(
+                            f"{len(missing_dates)} potential missing "
+                            f"trading dates detected."
+                        )
+
+                        st.dataframe(
+                            pd.DataFrame({
+                                "Potential Missing Date": [
+                                    date.strftime("%d-%m-%Y")
+                                    for date in missing_dates
+                                ]
+                            }),
+                            hide_index=True,
+                            use_container_width=True
+                        )
 
             else:
                 st.info(
@@ -474,6 +474,7 @@ if nse_files:
                     "to check for missing dates."
                 )
 
+            
             st.subheader("Data Freshness Check")
 
             if len(available_dates) > 0:
