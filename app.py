@@ -274,46 +274,48 @@ if nse_files:
             st.error(f"Missing columns: {missing}")
 
         else:
-
             st.subheader("Missing-Value Detection")
 
-        required_data_columns = [
-            "TradDt",
-            "TckrSymb",
-            "SctySrs",
-            "OpnPric",
-            "HghPric",
-            "LwPric",
-            "ClsPric",
-            "TtlTradgVol"
-        ]
+            required_data_columns = [
+                "TradDt",
+                "TckrSymb",
+                "SctySrs",
+                "OpnPric",
+                "HghPric",
+                "LwPric",
+                "ClsPric",
+                "TtlTradgVol"
+            ]
 
-        missing_data = nse_data.loc[
-        nse_data["SctySrs"] == "EQ",
-        required_data_columns
-        ].replace(
-            r"^\s*$",
-            pd.NA,
-            regex=True
-        )
-
-        missing_records = missing_data[
-            missing_data.isna().any(axis=1)
-        ]
-
-        if missing_records.empty:
-            st.success("No missing values found in required NSE fields.")
-        else:
-            st.warning(
-                f"{len(missing_records)} records contain missing values."
+            missing_data = nse_data.loc[
+                nse_data["SctySrs"] == "EQ",
+                required_data_columns
+            ].replace(
+                r"^\s*$",
+                pd.NA,
+                regex=True
             )
 
-            st.dataframe(
-                missing_records,
-                hide_index=True,
-                use_container_width=True
-            )
+            missing_records = missing_data[
+                missing_data.isna().any(axis=1)
+            ]
 
+            if missing_records.empty:
+                st.success(
+                    "No missing values found in required NSE fields."
+                )
+            else:
+                st.warning(
+                    f"{len(missing_records)} records contain missing values."
+                )
+
+                st.dataframe(
+                    missing_records,
+                    hide_index=True,
+                    use_container_width=True
+                )
+
+            # Missing Trading-Date Detection
             st.subheader("Missing Trading-Date Detection")
 
             equity_data = nse_data[
@@ -371,6 +373,7 @@ if nse_files:
                     "At least two different trading dates are required "
                     "to check for missing dates."
                 )
+
             
             available_symbols = sorted(
                 nse_data.loc[
