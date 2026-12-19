@@ -234,6 +234,26 @@ if st.button("Test NSE Bhavcopy Download"):
     except Exception as e:
         st.error(f"NSE Bhavcopy download failed: {e}")
 
+st.subheader("NSE Standardized Data Function Test")
+
+if st.button("Test NSE Equity Data Function"):
+
+    try:
+        equity_data = fetch_nse_equity_data("2026-12-18")
+
+        st.success("NSE equity data function working successfully!")
+
+        st.write(
+            f"Total equity records: {len(equity_data)}"
+        )
+
+        st.dataframe(
+            equity_data.head(10),
+            use_container_width=True
+        )
+
+    except Exception as e:
+        st.error(f"NSE equity data function failed: {e}")
 
 st.write("yfinance installed successfully!")
 
