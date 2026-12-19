@@ -313,6 +313,64 @@ if nse_files:
                 hide_index=True,
                 use_container_width=True
             )
+
+            st.subheader("Missing Trading-Date Detection")
+
+            equity_data = nse_data[
+                nse_data["SctySrs"] == "EQ"
+            ].copy()
+
+            equity_data["ParsedDate"] = pd.to_datetime(
+                equity_data["TradDt"].astype(str).str.split().str[0],
+                errors="coerce"
+            )
+
+            available_dates = pd.DatetimeIndex(
+                equity_data["ParsedDate"].dropna().dt.normalize().unique()
+            ).sort_values()
+
+            if len(available_dates) >= 2:
+
+                expected_weekdays = pd.date_range(
+                    start=available_dates.min(),
+                    end=available_dates.max(),
+                    freq="B"
+                )
+
+                missing_dates = expected_weekdays.difference(
+                    available_dates
+                )
+
+                if len(missing_dates) == 0:
+                    st.success(
+                        "No missing weekdays detected in the uploaded date range."
+                    )
+                else:
+                    st.warning(
+                        f"{len(missing_dates)} potential missing weekday dates detected."
+                    )
+
+                    st.write(
+                        "These dates may be NSE trading holidays. "
+                        "Verify them against the official NSE holiday calendar."
+                    )
+
+                    st.dataframe(
+                        pd.DataFrame({
+                            "Potential Missing Date": [
+                                date.strftime("%d-%m-%Y")
+                                for date in missing_dates
+                            ]
+                        }),
+                        hide_index=True,
+                        use_container_width=True
+                    )
+
+            else:
+                st.info(
+                    "At least two different trading dates are required "
+                    "to check for missing dates."
+                )
             
             available_symbols = sorted(
                 nse_data.loc[
