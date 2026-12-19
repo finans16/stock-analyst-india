@@ -58,6 +58,28 @@ def fetch_nse_holidays(year):
 
     return holidays.normalize()
 
+st.subheader("NSE Holiday Calendar Connection Test")
+
+if st.button("Test NSE Holiday Fetch"):
+
+    try:
+        holidays = fetch_nse_holidays(2026)
+
+        st.success(
+            f"Successfully retrieved {len(holidays)} NSE holidays for 2026."
+        )
+
+        st.dataframe(
+            pd.DataFrame({
+                "NSE Holiday Date": holidays.strftime("%d-%m-%Y")
+            }),
+            hide_index=True,
+            use_container_width=True
+        )
+
+    except Exception as e:
+        st.error(f"NSE holiday retrieval failed: {e}")
+
 st.write("yfinance installed successfully!")
 
 st.subheader("Market Data Connection Test")
