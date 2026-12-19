@@ -196,6 +196,30 @@ if nse_files:
             ignore_index=True
         )
 
+        st.subheader("Duplicate Record Check")
+
+        duplicate_records = nse_data[
+            nse_data.duplicated(
+                subset=["TradDt", "TckrSymb", "SctySrs"],
+                keep=False
+            )
+        ]
+
+        if duplicate_records.empty:
+            st.success("No duplicate stock/date records found.")
+        else:
+            st.warning(
+                f"{len(duplicate_records)} duplicate records detected."
+            )
+
+            st.dataframe(
+                duplicate_records[
+                    ["TradDt", "TckrSymb", "SctySrs"]
+                ],
+                hide_index=True,
+                use_container_width=True
+            )
+
         required_columns = [
             "TradDt",
             "TckrSymb",
