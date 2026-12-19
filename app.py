@@ -288,7 +288,10 @@ if nse_files:
             "TtlTradgVol"
         ]
 
-        missing_data = nse_data[required_data_columns].replace(
+        missing_data = nse_data.loc[
+        nse_data["SctySrs"] == "EQ",
+        required_data_columns
+        ].replace(
             r"^\s*$",
             pd.NA,
             regex=True
