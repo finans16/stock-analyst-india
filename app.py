@@ -164,6 +164,11 @@ if st.button("Test NSE Bhavcopy Download"):
             reliance_data,
             use_container_width=True
         )
+        st.subheader("Reliance Complete Data Fields")
+        st.dataframe(
+            reliance_data.T,
+            use_container_width=True
+        )
 
     except Exception as e:
         st.error(f"NSE Bhavcopy download failed: {e}")
