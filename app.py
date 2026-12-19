@@ -157,6 +157,28 @@ if st.button("Test NSE Bhavcopy Download"):
         (bhavcopy_data["TckrSymb"] == "RELIANCE") &
         (bhavcopy_data["SctySrs"] == "EQ")
         ]
+
+        nse_equity_data = bhavcopy_data[
+        (bhavcopy_data["SctySrs"] == "EQ")
+        ].copy()
+        
+        nse_equity_data = nse_equity_data.rename(
+            columns={"TradDt": "Date",
+                     "TckrSymb": "Symbol",
+                     "OpnPric": "Open",
+                     "HghPric": "High",
+                     "LwPric": "Low",
+                     "ClsPric": "Close"
+                    }
+        )
+        
+        st.subheader("Standardized NSE Equity Data")
+        st.dataframe(
+            nse_equity_data[
+            ["Date", "Symbol", "Open", "High", "Low", "Close"]
+            ].head(10),
+            use_container_width=True
+        )
         
         st.subheader("Reliance Equity Verification")
         st.write(f"Reliance records found: {len(reliance_data)}")
