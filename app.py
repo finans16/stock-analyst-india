@@ -132,6 +132,31 @@ if st.button("Test NSE Holiday Fetch"):
     except Exception as e:
         st.error(f"NSE holiday retrieval failed: {e}")
 
+st.subheader("NSE Bhavcopy Download Test")
+
+if st.button("Test NSE Bhavcopy Download"):
+
+    try:
+        bhavcopy_data = fetch_nse_bhavcopy("2026-12-18")
+
+        st.success("NSE Bhavcopy downloaded successfully!")
+
+        st.write(
+            f"Total records downloaded: {len(bhavcopy_data)}"
+        )
+
+        st.write("Columns received from NSE:")
+        st.write(list(bhavcopy_data.columns))
+
+        st.dataframe(
+            bhavcopy_data.head(5),
+            use_container_width=True
+        )
+
+    except Exception as e:
+        st.error(f"NSE Bhavcopy download failed: {e}")
+
+
 st.write("yfinance installed successfully!")
 
 st.subheader("Market Data Connection Test")
