@@ -55,6 +55,33 @@ def fetch_nse_bhavcopy(trading_date):
 
     return bhavcopy_data
 
+def fetch_nse_equity_data(trading_date):
+
+    bhavcopy_data = fetch_nse_bhavcopy(trading_date)
+
+    nse_equity_data = bhavcopy_data[
+        bhavcopy_data["SctySrs"] == "EQ"
+    ].copy()
+
+    nse_equity_data = nse_equity_data.rename(
+        columns={
+            "TradDt": "Date",
+            "TckrSymb": "Symbol",
+            "OpnPric": "Open",
+            "HghPric": "High",
+            "LwPric": "Low",
+            "ClsPric": "Close"
+        }
+    )
+
+    nse_equity_data["Date"] = pd.to_datetime(
+        nse_equity_data["Date"]
+    )
+
+    return nse_equity_data[
+        ["Date", "Symbol", "Open", "High", "Low", "Close"]
+    ]
+
 
 @st.cache_data(ttl=86400)
 def fetch_nse_holidays(year):
