@@ -524,7 +524,7 @@ if nse_source == "Manual CSV Upload":
         accept_multiple_files=True
     )
 
-if nse_files:
+if nse_data is not None:
     try:
         st.subheader("Duplicate Record Check")
 
