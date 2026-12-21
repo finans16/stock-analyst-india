@@ -83,6 +83,51 @@ def fetch_nse_equity_data(trading_date):
     ]
 
 
+def fetch_nse_bhavcopy_range(start_date, end_date):
+
+    start_date = pd.Timestamp(start_date).normalize()
+    end_date = pd.Timestamp(end_date).normalize()
+
+    if start_date > end_date:
+        raise ValueError("Start date cannot be after end date.")
+
+    holiday_dates = pd.DatetimeIndex([])
+
+    for year in range(start_date.year, end_date.year + 1):
+
+        yearly_holidays = fetch_nse_holidays(year)
+
+        holiday_dates = holiday_dates.union(
+            yearly_holidays
+        )
+
+    trading_dates = pd.bdate_range(
+        start=start_date,
+        end=end_date
+    ).difference(holiday_dates)
+
+    if len(trading_dates) == 0:
+        raise ValueError("No NSE trading dates found in this range.")
+
+    bhavcopy_list = []
+
+    for trading_date in trading_dates:
+
+        try:
+            daily_data = fetch_nse_bhavcopy(trading_date)
+            bhavcopy_list.append(daily_data)
+
+        except Exception as e:
+            raise RuntimeError(
+                f"Failed to download NSE Bhavcopy for "
+                f"{trading_date.strftime('%d-%m-%Y')}: {e}"
+            )
+
+    return pd.concat(
+        bhavcopy_list,
+        ignore_index=True
+    )
+
 @st.cache_data(ttl=86400)
 def fetch_nse_holidays(year):
     url = (
