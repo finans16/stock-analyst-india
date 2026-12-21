@@ -505,8 +505,16 @@ load_automatic_data = st.button(
     "Load NSE Data for Validation"
 )
     
-nse_data = None
-nse_files = None
+if "nse_data" not in st.session_state:
+    st.session_state.nse_data = None
+
+if "nse_loaded_source" not in st.session_state:
+    st.session_state.nse_loaded_source = nse_source
+
+if st.session_state.nse_loaded_source != nse_source:
+    st.session_state.nse_data = None
+    st.session_state.nse_loaded_source = nse_source
+
 
 if nse_source == "Manual CSV Upload":
 
@@ -516,42 +524,7 @@ if nse_source == "Manual CSV Upload":
         accept_multiple_files=True
     )
 
-    if nse_files:
-
-        try:
-            nse_data = pd.concat(
-                [pd.read_csv(file) for file in nse_files],
-                ignore_index=True
-            )
-
-        except Exception as e:
-            st.exception(e)
-
-elif nse_source == "Automatic NSE Download":
-
-    if load_automatic_data:
-
-        try:
-            start_date, end_date = selected_date_range
-
-            nse_data = fetch_nse_bhavcopy_range(
-                start_date,
-                end_date
-            )
-
-            st.success(
-                "NSE Bhavcopy downloaded successfully!"
-            )
-
-            st.write(
-                f"Total records downloaded: {len(nse_data)}"
-            )
-
-        except Exception as e:
-            st.exception(e)
-
-if nse_data is not None:
-
+if nse_files:
     try:
         st.subheader("Duplicate Record Check")
 
