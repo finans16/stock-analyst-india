@@ -501,34 +501,9 @@ if nse_source == "Automatic NSE Download":
     )
 
 
-if st.button("Test Automatic NSE Download"):
-
-        try:
-            start_date, end_date = selected_date_range
-
-            range_data = fetch_nse_bhavcopy_range(
-                start_date,
-                end_date
-            )
-
-            st.success("Automatic NSE download successful!")
-
-            st.write(
-                f"Total records downloaded: {len(range_data)}"
-            )
-
-            st.write(
-                f"Trading dates retrieved: "
-                f"{range_data['TradDt'].nunique()}"
-            )
-
-            st.dataframe(
-                range_data.head(10),
-                use_container_width=True
-            )
-
-        except Exception as e:
-            st.error(f"Automatic NSE download failed: {e}")
+load_automatic_data = st.button(
+    "Load NSE Data for Validation"
+)
     
 nse_files = st.file_uploader(
     "Upload NSE Bhavcopy CSV Files",
