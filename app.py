@@ -1089,7 +1089,7 @@ if st.button("Fetch Financial Data"):
         st.warning("Please enter an NSE stock symbol.")
 
     else:
-                try:
+        try:
             stock = yf.Ticker(
                 f"{fundamental_symbol.strip().upper()}.NS"
             )
