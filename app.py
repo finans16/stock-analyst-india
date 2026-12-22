@@ -1479,6 +1479,42 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Free Cash Flow or Total Revenue data is unavailable."
                     )
+                
+                # Free Cash Flow Consistency Check
+
+                if "Free Cash Flow" in cash_flow_data.index:
+
+                    fcf_values = cash_flow_data.loc[
+                        "Free Cash Flow"
+                    ].dropna()
+
+                    positive_years = (fcf_values > 0).sum()
+                    negative_years = (fcf_values < 0).sum()
+                    zero_years = (fcf_values == 0).sum()
+
+                    st.subheader("Free Cash Flow Consistency")
+
+                    col1, col2, col3 = st.columns(3)
+
+                    col1.metric(
+                        "Positive FCF Years",
+                        int(positive_years)
+                    )
+
+                    col2.metric(
+                        "Negative FCF Years",
+                        int(negative_years)
+                    )
+
+                    col3.metric(
+                        "Zero FCF Years",
+                        int(zero_years)
+                    )
+
+                else:
+                    st.warning(
+                        "Free Cash Flow data is unavailable."
+                    )
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
