@@ -1108,3 +1108,11 @@ if st.button("Fetch Financial Data"):
                 )
 
                 st.subheader("Annual Income Statement")
+
+                st.dataframe(
+                    financial_data,
+                    use_container_width=True
+                )
+
+        except Exception as e:
+            st.error(f"Unable to fetch financial data: {e}")
