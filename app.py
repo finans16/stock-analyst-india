@@ -1231,6 +1231,69 @@ if st.button("Fetch Financial Data"):
                 else:
                     st.info(
                         "No separate prepaid expense field found."
+                    )                    
+
+                # Annual Quick Ratio
+
+                required_fields = [
+                    "Current Assets",
+                    "Current Liabilities",
+                    "Inventory",
+                    "Prepaid Assets"
+                ]
+
+                if all(
+                    field in balance_sheet_data.index
+                    for field in required_fields
+                ):
+
+                    current_assets = balance_sheet_data.loc[
+                        "Current Assets"
+                    ]
+
+                    current_liabilities = balance_sheet_data.loc[
+                        "Current Liabilities"
+                    ]
+
+                    inventory = balance_sheet_data.loc[
+                        "Inventory"
+                    ]
+
+                    prepaid_assets = balance_sheet_data.loc[
+                        "Prepaid Assets"
+                    ]
+
+                    quick_assets = (
+                        current_assets - inventory - prepaid_assets
+                    )
+
+                    valid_dates = (
+                        current_liabilities.notna()
+                        & (current_liabilities > 0)
+                        & quick_assets.notna()
+                    )
+
+                    quick_ratio = (
+                        quick_assets[valid_dates]
+                        / current_liabilities[valid_dates]
+                    ).dropna()
+
+                    quick_ratio_summary = pd.DataFrame({
+                        "Financial Year": quick_ratio.index.strftime("%Y-%m-%d"),
+                        "Quick Ratio (x)": quick_ratio.values.round(2)
+                    })
+
+                    st.subheader("Annual Quick Ratio")
+
+                    st.dataframe(
+                        quick_ratio_summary,
+                        hide_index=True,
+                        use_container_width=True
+                    )
+
+                else:
+                    st.warning(
+                        "Required balance sheet data for Quick Ratio is unavailable."
                     )
                     
                 # Identify Interest-Related Financial Fields
