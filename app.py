@@ -1113,6 +1113,23 @@ if st.button("Fetch Financial Data"):
                     financial_data,
                     use_container_width=True
                 )
+                if "Total Revenue" in financial_data.index:
+                    revenue = financial_data.loc["Total Revenue"].dropna()
+                    revenue_growth = (
+                        revenue.pct_change(periods=-1) * 100
+                    ).dropna()
+                    revenue_summary = pd.DataFrame({
+                        "Financial Year": revenue_growth.index.strftime("%Y-%m-%d"),
+                        "Revenue Growth (%)": revenue_growth.values.round(2)
+                    })
+                    st.subheader("Annual Revenue Growth")
+                    st.dataframe(
+                        revenue_summary,
+                        hide_index=True,
+                        use_container_width=True
+                    )
+                else:
+                    st.warning("Total Revenue data is unavailable.")
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
