@@ -1213,7 +1213,26 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Inventory data is unavailable in the balance sheet."
                     )
-                
+
+                # Identify Prepaid Expense Fields
+
+                prepaid_rows = [
+                    item for item in balance_sheet_data.index
+                    if "prepaid" in str(item).lower()
+                ]
+
+                st.subheader("Prepaid Expense Financial Data")
+
+                if prepaid_rows:
+                    st.dataframe(
+                        balance_sheet_data.loc[prepaid_rows],
+                        use_container_width=True
+                    )
+                else:
+                    st.info(
+                        "No separate prepaid expense field found."
+                    )
+                    
                 # Identify Interest-Related Financial Fields
 
                 interest_rows = [
