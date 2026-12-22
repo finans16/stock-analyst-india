@@ -1175,6 +1175,38 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Net Income or Total Revenue data is unavailable."
                     )
+                
+                # Annual EBIT Margin
+
+                if (
+                    "Total Revenue" in financial_data.index
+                    and "EBIT" in financial_data.index
+                ):
+
+                    revenue = financial_data.loc["Total Revenue"]
+                    ebit = financial_data.loc["EBIT"]
+
+                    ebit_margin = (
+                        ebit / revenue.replace(0, float("nan")) * 100
+                    ).dropna()
+
+                    ebit_summary = pd.DataFrame({
+                        "Financial Year": ebit_margin.index.strftime("%Y-%m-%d"),
+                        "EBIT Margin (%)": ebit_margin.values.round(2)
+                    })
+
+                    st.subheader("Annual EBIT Margin")
+
+                    st.dataframe(
+                        ebit_summary,
+                        hide_index=True,
+                        use_container_width=True
+                    )
+
+                else:
+                    st.warning(
+                        "EBIT or Total Revenue data is unavailable."
+                    )
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
