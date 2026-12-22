@@ -1188,6 +1188,7 @@ if st.button("Fetch Financial Data"):
                         "Net Income or Total Revenue data is unavailable."
                     )
                 
+                
                 # Annual EBIT Margin
 
                 if (
@@ -1218,6 +1219,66 @@ if st.button("Fetch Financial Data"):
                 else:
                     st.warning(
                         "EBIT or Total Revenue data is unavailable."
+                    )
+                # Annual Return on Equity (ROE)
+
+                if (
+                    "Common Stock Equity" in balance_sheet_data.index
+                    and "Net Income" in financial_data.index
+                ):
+
+                    equity = balance_sheet_data.loc[
+                        "Common Stock Equity"
+                    ].dropna()
+
+                    net_income = financial_data.loc[
+                        "Net Income"
+                    ].dropna()
+
+                    roe_results = []
+
+                    for i in range(len(equity.index) - 1):
+
+                        current_date = equity.index[i]
+                        previous_date = equity.index[i + 1]
+
+                        if current_date in net_income.index:
+
+                            average_equity = (
+                                equity.loc[current_date]
+                                + equity.loc[previous_date]
+                            ) / 2
+
+                            if average_equity != 0:
+
+                                roe = (
+                                    net_income.loc[current_date]
+                                    / average_equity
+                                ) * 100
+
+                                roe_results.append({
+                                    "Financial Year": current_date.strftime("%Y-%m-%d"),
+                                    "ROE (%)": round(roe, 2)
+                                })
+
+                    if roe_results:
+
+                        roe_summary = pd.DataFrame(roe_results)
+
+                        st.subheader("Annual Return on Equity (ROE)")
+
+                        st.dataframe(
+                            roe_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning("Insufficient data to calculate ROE.")
+
+                else:
+                    st.warning(
+                        "Common Stock Equity or Net Income data is unavailable."
                     )
 
         except Exception as e:
