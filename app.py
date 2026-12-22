@@ -1280,6 +1280,65 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Common Stock Equity or Net Income data is unavailable."
                     )
+                
+                # Annual Return on Capital Employed (ROCE)
+
+                if (
+                    "Invested Capital" in balance_sheet_data.index
+                    and "EBIT" in financial_data.index
+                ):
+
+                    invested_capital = balance_sheet_data.loc[
+                        "Invested Capital"
+                    ].dropna()
+
+                    ebit = financial_data.loc["EBIT"].dropna()
+
+                    roce_results = []
+
+                    for i in range(len(invested_capital.index) - 1):
+
+                        current_date = invested_capital.index[i]
+                        previous_date = invested_capital.index[i + 1]
+
+                        if current_date in ebit.index:
+
+                            average_capital = (
+                                invested_capital.loc[current_date]
+                                + invested_capital.loc[previous_date]
+                            ) / 2
+
+                            if average_capital != 0:
+
+                                roce = (
+                                    ebit.loc[current_date]
+                                    / average_capital
+                                ) * 100
+
+                                roce_results.append({
+                                    "Financial Year": current_date.strftime("%Y-%m-%d"),
+                                    "ROCE (%)": round(roce, 2)
+                                })
+
+                    if roce_results:
+
+                        roce_summary = pd.DataFrame(roce_results)
+
+                        st.subheader("Annual Return on Capital Employed (ROCE)")
+
+                        st.dataframe(
+                            roce_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning("Insufficient data to calculate ROCE.")
+
+                else:
+                    st.warning(
+                        "Invested Capital or EBIT data is unavailable."
+                    )
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
