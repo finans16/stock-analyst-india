@@ -1096,6 +1096,7 @@ if st.button("Fetch Financial Data"):
 
             financial_data = stock.financials
             balance_sheet_data = stock.balance_sheet
+            cash_flow_data = stock.cashflow
 
             if financial_data.empty:
                 st.warning(
@@ -1125,6 +1126,20 @@ if st.button("Fetch Financial Data"):
                     financial_data,
                     use_container_width=True
                 )
+
+                #Annual Cash Flow Statement
+
+                st.subheader("Annual Cash Flow Statement")
+
+                if cash_flow_data.empty:
+                    st.warning(
+                        "No annual cash flow data available."
+                    )
+                else:
+                    st.dataframe(
+                        cash_flow_data,
+                        use_container_width=True
+                    )
 
                 # Annual Revenue Growth
 
