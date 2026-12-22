@@ -1082,3 +1082,29 @@ fundamental_symbol = st.text_input(
     value="",
     placeholder="Example: RELIANCE, TCS, INFY, HDFCBANK"
 )
+
+if st.button("Fetch Financial Data"):
+
+    if not fundamental_symbol.strip():
+        st.warning("Please enter an NSE stock symbol.")
+
+    else:
+        try:
+            stock = yf.Ticker(
+                f"{fundamental_symbol.strip().upper()}.NS"
+            )
+
+            financial_data = stock.financials
+
+            if financial_data.empty:
+                st.warning(
+                    "No annual financial data available for this stock."
+                )
+
+            else:
+                st.success(
+                    f"Financial data retrieved for "
+                    f"{fundamental_symbol.strip().upper()}."
+                )
+
+                st.subheader("Annual Income Statement")
