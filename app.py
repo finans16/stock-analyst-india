@@ -1195,6 +1195,25 @@ if st.button("Fetch Financial Data"):
                         "Current Assets or Current Liabilities data is unavailable."
                     )
                 
+                # Identify Inventory-Related Balance Sheet Fields
+
+                inventory_rows = [
+                    item for item in balance_sheet_data.index
+                    if "inventory" in str(item).lower()
+                ]
+
+                st.subheader("Inventory-Related Financial Data")
+
+                if inventory_rows:
+                    st.dataframe(
+                        balance_sheet_data.loc[inventory_rows],
+                        use_container_width=True
+                    )
+                else:
+                    st.warning(
+                        "Inventory data is unavailable in the balance sheet."
+                    )
+                
                 # Identify Interest-Related Financial Fields
 
                 interest_rows = [
