@@ -1339,6 +1339,43 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Invested Capital or EBIT data is unavailable."
                     )
+                
+                # Annual Debt-to-Equity Ratio
+
+                if (
+                    "Total Debt" in balance_sheet_data.index
+                    and "Common Stock Equity" in balance_sheet_data.index
+                ):
+
+                    total_debt = balance_sheet_data.loc[
+                        "Total Debt"
+                    ].dropna()
+
+                    equity = balance_sheet_data.loc[
+                        "Common Stock Equity"
+                    ].dropna()
+
+                    debt_equity = (
+                        total_debt / equity.replace(0, float("nan"))
+                    ).dropna()
+
+                    debt_equity_summary = pd.DataFrame({
+                        "Financial Year": debt_equity.index.strftime("%Y-%m-%d"),
+                        "Debt-to-Equity Ratio": debt_equity.values.round(2)
+                    })
+
+                    st.subheader("Annual Debt-to-Equity Ratio")
+
+                    st.dataframe(
+                        debt_equity_summary,
+                        hide_index=True,
+                        use_container_width=True
+                    )
+
+                else:
+                    st.warning(
+                        "Total Debt or Common Stock Equity data is unavailable."
+                    )
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
