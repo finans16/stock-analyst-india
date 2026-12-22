@@ -1391,6 +1391,50 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Total Debt or Common Stock Equity data is unavailable."
                     )
+                
+                # Annual Operating Cash Flow Margin
+
+                if (
+                    "Operating Cash Flow" in cash_flow_data.index
+                    and "Total Revenue" in financial_data.index
+                ):
+
+                    operating_cash_flow = cash_flow_data.loc[
+                        "Operating Cash Flow"
+                    ].dropna()
+
+                    revenue = financial_data.loc[
+                        "Total Revenue"
+                    ].dropna()
+
+                    common_dates = operating_cash_flow.index.intersection(
+                        revenue.index
+                    )
+
+                    ocf_margin = (
+                        operating_cash_flow.loc[common_dates]
+                        / revenue.loc[common_dates]
+                    ) * 100
+
+                    ocf_margin = ocf_margin.dropna()
+
+                    ocf_summary = pd.DataFrame({
+                        "Financial Year": ocf_margin.index.strftime("%Y-%m-%d"),
+                        "Operating Cash Flow Margin (%)": ocf_margin.values.round(2)
+                    })
+
+                    st.subheader("Annual Operating Cash Flow Margin")
+
+                    st.dataframe(
+                        ocf_summary,
+                        hide_index=True,
+                        use_container_width=True
+                    )
+
+                else:
+                    st.warning(
+                        "Operating Cash Flow or Total Revenue data is unavailable."
+                    )
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
