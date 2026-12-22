@@ -1095,6 +1095,7 @@ if st.button("Fetch Financial Data"):
             )
 
             financial_data = stock.financials
+            balance_sheet_data = stock.balance_sheet
 
             if financial_data.empty:
                 st.warning(
@@ -1108,6 +1109,17 @@ if st.button("Fetch Financial Data"):
                 )
 
                 st.subheader("Annual Income Statement")
+                st.subheader("Annual Balance Sheet")
+
+                if balance_sheet_data.empty:
+                    st.warning(
+                        "No annual balance sheet data available."
+                    )
+                else:
+                    st.dataframe(
+                        balance_sheet_data,
+                        use_container_width=True
+                    )
 
                 st.dataframe(
                     financial_data,
