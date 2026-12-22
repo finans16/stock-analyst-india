@@ -1147,6 +1147,54 @@ if st.button("Fetch Financial Data"):
                         "Current Assets or Current Liabilities data unavailable."
                     )
                 
+                # Annual Current Ratio
+
+                if (
+                    "Current Assets" in balance_sheet_data.index
+                    and "Current Liabilities" in balance_sheet_data.index
+                ):
+
+                    current_assets = balance_sheet_data.loc[
+                        "Current Assets"
+                    ].dropna()
+
+                    current_liabilities = balance_sheet_data.loc[
+                        "Current Liabilities"
+                    ].dropna()
+
+                    common_dates = current_assets.index.intersection(
+                        current_liabilities.index
+                    )
+
+                    valid_dates = (
+                        current_liabilities.loc[common_dates] > 0
+                    )
+
+                    common_dates = common_dates[valid_dates]
+
+                    current_ratio = (
+                        current_assets.loc[common_dates]
+                        / current_liabilities.loc[common_dates]
+                    ).dropna()
+
+                    current_ratio_summary = pd.DataFrame({
+                        "Financial Year": current_ratio.index.strftime("%Y-%m-%d"),
+                        "Current Ratio (x)": current_ratio.values.round(2)
+                    })
+
+                    st.subheader("Annual Current Ratio")
+
+                    st.dataframe(
+                        current_ratio_summary,
+                        hide_index=True,
+                        use_container_width=True
+                    )
+
+                else:
+                    st.warning(
+                        "Current Assets or Current Liabilities data is unavailable."
+                    )
+                
                 # Identify Interest-Related Financial Fields
 
                 interest_rows = [
