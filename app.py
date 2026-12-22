@@ -1131,5 +1131,30 @@ if st.button("Fetch Financial Data"):
                 else:
                     st.warning("Total Revenue data is unavailable.")
 
+        if (
+            "Total Revenue" in financial_data.index
+            and "Net Income" in financial_data.index
+        ):
+            revenue = financial_data.loc["Total Revenue"]
+            net_income = financial_data.loc["Net Income"]
+            
+            net_profit_margin = (
+                net_income / revenue * 100
+            ).dropna()
+            
+            margin_summary = pd.DataFrame({
+                "Financial Year": net_profit_margin.index.strftime("%Y-%m-%d"),
+                "Net Profit Margin (%)": net_profit_margin.values.round(2)
+            })
+            
+            st.subheader("Annual Net Profit Margin")
+            st.dataframe(
+                margin_summary,
+                hide_index=True,
+                use_container_width=True
+            )
+        else:
+            st.warning("Net Income or Total Revenue data is unavailable.")
+
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
