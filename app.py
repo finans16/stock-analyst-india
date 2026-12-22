@@ -1073,3 +1073,7 @@ if nse_data is not None:
 
     except Exception as e:
         st.exception(e)
+
+
+st.divider()
+st.header("Fundamental Analysis")
