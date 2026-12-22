@@ -1127,6 +1127,26 @@ if st.button("Fetch Financial Data"):
                     use_container_width=True
                 )
                 
+                # Identify Liquidity-Related Balance Sheet Fields
+
+                liquidity_rows = [
+                    item for item in balance_sheet_data.index
+                    if "current assets" in str(item).lower()
+                    or "current liabilities" in str(item).lower()
+                ]
+
+                st.subheader("Liquidity-Related Financial Data")
+
+                if liquidity_rows:
+                    st.dataframe(
+                        balance_sheet_data.loc[liquidity_rows],
+                        use_container_width=True
+                    )
+                else:
+                    st.warning(
+                        "Current Assets or Current Liabilities data unavailable."
+                    )
+                
                 # Identify Interest-Related Financial Fields
 
                 interest_rows = [
