@@ -1435,6 +1435,50 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Operating Cash Flow or Total Revenue data is unavailable."
                     )
+                
+                # Annual Free Cash Flow Margin
+
+                if (
+                    "Free Cash Flow" in cash_flow_data.index
+                    and "Total Revenue" in financial_data.index
+                ):
+
+                    free_cash_flow = cash_flow_data.loc[
+                        "Free Cash Flow"
+                    ].dropna()
+
+                    revenue = financial_data.loc[
+                        "Total Revenue"
+                    ].dropna()
+
+                    common_dates = free_cash_flow.index.intersection(
+                        revenue.index
+                    )
+
+                    fcf_margin = (
+                        free_cash_flow.loc[common_dates]
+                        / revenue.loc[common_dates]
+                    ) * 100
+
+                    fcf_margin = fcf_margin.dropna()
+
+                    fcf_summary = pd.DataFrame({
+                        "Financial Year": fcf_margin.index.strftime("%Y-%m-%d"),
+                        "Free Cash Flow Margin (%)": fcf_margin.values.round(2)
+                    })
+
+                    st.subheader("Annual Free Cash Flow Margin")
+
+                    st.dataframe(
+                        fcf_summary,
+                        hide_index=True,
+                        use_container_width=True
+                    )
+
+                else:
+                    st.warning(
+                        "Free Cash Flow or Total Revenue data is unavailable."
+                    )
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
