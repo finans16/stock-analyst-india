@@ -1126,6 +1126,25 @@ if st.button("Fetch Financial Data"):
                     financial_data,
                     use_container_width=True
                 )
+                
+                # Identify Interest-Related Financial Fields
+
+                interest_rows = [
+                    item for item in financial_data.index
+                    if "interest" in str(item).lower()
+                ]
+
+                st.subheader("Interest-Related Financial Data")
+
+                if interest_rows:
+                    st.dataframe(
+                        financial_data.loc[interest_rows],
+                        use_container_width=True
+                    )
+                else:
+                    st.warning(
+                        "No interest-related fields found in the income statement."
+                    )
 
                 #Annual Cash Flow Statement
 
