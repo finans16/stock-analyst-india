@@ -1077,3 +1077,8 @@ if nse_data is not None:
 
 st.divider()
 st.header("Fundamental Analysis")
+fundamental_symbol = st.text_input(
+    "Enter NSE Stock Symbol",
+    value="",
+    placeholder="Example: RELIANCE, TCS, INFY, HDFCBANK"
+)
