@@ -1145,6 +1145,52 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "No interest-related fields found in the income statement."
                     )
+                
+                # Annual Interest Coverage Ratio
+
+                if (
+                    "EBIT" in financial_data.index
+                    and "Interest Expense" in financial_data.index
+                ):
+
+                    ebit = financial_data.loc["EBIT"].dropna()
+
+                    interest_expense = financial_data.loc[
+                        "Interest Expense"
+                    ].dropna()
+
+                    common_dates = ebit.index.intersection(
+                        interest_expense.index
+                    )
+
+                    valid_interest = (
+                        interest_expense.loc[common_dates] > 0
+                    )
+
+                    common_dates = common_dates[valid_interest]
+
+                    interest_coverage = (
+                        ebit.loc[common_dates]
+                        / interest_expense.loc[common_dates]
+                    ).dropna()
+
+                    icr_summary = pd.DataFrame({
+                        "Financial Year": interest_coverage.index.strftime("%Y-%m-%d"),
+                        "Interest Coverage Ratio (x)": interest_coverage.values.round(2)
+                    })
+
+                    st.subheader("Annual Interest Coverage Ratio")
+
+                    st.dataframe(
+                        icr_summary,
+                        hide_index=True,
+                        use_container_width=True
+                    )
+
+                else:
+                    st.warning(
+                        "EBIT or Interest Expense data is unavailable."
+                    )
 
                 #Annual Cash Flow Statement
 
