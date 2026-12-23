@@ -1923,5 +1923,16 @@ if st.button("Fetch Financial Data"):
                         "Free Cash Flow data is unavailable."
                     )
 
+                # Financial Health Assessment
+
+                st.divider()
+
+                st.subheader("Financial Health Assessment")
+
+                st.info(
+                    "Financial health scoring will combine "
+                    "profitability, liquidity, debt and cash flow metrics."
+                )
+
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
