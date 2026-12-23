@@ -1295,7 +1295,26 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Required balance sheet data for Quick Ratio is unavailable."
                     )
-                    
+
+                # Identify Cash-Related Balance Sheet Fields
+
+                cash_rows = [
+                    item for item in balance_sheet_data.index
+                    if "cash" in str(item).lower()
+                    or "short term investment" in str(item).lower()
+                ]
+
+                st.subheader("Cash-Related Financial Data")
+
+                if cash_rows:
+                    st.dataframe(
+                        balance_sheet_data.loc[cash_rows],
+                        use_container_width=True
+                    )
+                else:
+                    st.warning(
+                        "Cash-related balance sheet data is unavailable."
+                    )
                 # Identify Interest-Related Financial Fields
 
                 interest_rows = [
