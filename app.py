@@ -1194,7 +1194,50 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Current Assets or Current Liabilities data is unavailable."
                     )
-                
+
+                # Calculate Annual Operating Cash Flow Ratio
+
+                st.subheader("Annual Operating Cash Flow Ratio")
+
+                if (
+                    "Operating Cash Flow" in cash_flow_data.index
+                    and "Current Liabilities" in balance_sheet_data.index
+                ):
+
+                    operating_cash_flow = cash_flow_data.loc[
+                        "Operating Cash Flow"
+                    ]
+
+                    current_liabilities = balance_sheet_data.loc[
+                        "Current Liabilities"
+                    ]
+
+                    operating_cash_flow_ratio = (
+                        operating_cash_flow / current_liabilities
+                    ).where(current_liabilities > 0).dropna()
+
+                    if not operating_cash_flow_ratio.empty:
+
+                        ocf_ratio_summary = pd.DataFrame({
+                            "Financial Year": operating_cash_flow_ratio.index.strftime("%Y-%m-%d"),
+                            "Operating Cash Flow Ratio (x)": operating_cash_flow_ratio.values.round(2)
+                        })
+
+                        st.dataframe(
+                            ocf_ratio_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning(
+                            "Operating cash flow ratio could not be calculated."
+                        )
+
+                else:
+                    st.warning(
+                        "Operating cash flow or current liabilities data is unavailable."
+                    )
                 # Identify Inventory-Related Balance Sheet Fields
 
                 inventory_rows = [
