@@ -1933,6 +1933,13 @@ if st.button("Fetch Financial Data"):
                     "Financial health scoring will combine "
                     "profitability, liquidity, debt and cash flow metrics."
                 )
+                
+                # Financial Health Scoring Weights
+
+                profitability_weight = 25
+                liquidity_weight = 25
+                debt_weight = 25
+                cash_flow_weight = 25
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
