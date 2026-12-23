@@ -1315,6 +1315,73 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Cash-related balance sheet data is unavailable."
                     )
+
+                # Calculate Annual Cash Ratio
+
+                st.subheader("Annual Cash Ratio")
+
+                cash_ratio = None
+
+                if "Current Liabilities" in balance_sheet_data.index:
+
+                    if "Cash Cash Equivalents And Short Term Investments" in balance_sheet_data.index:
+
+                        cash_and_investments = balance_sheet_data.loc[
+                            "Cash Cash Equivalents And Short Term Investments"
+                        ]
+
+                    elif "Cash And Cash Equivalents" in balance_sheet_data.index:
+
+                        cash_and_investments = (
+                            balance_sheet_data.loc["Cash And Cash Equivalents"]
+                        )
+
+                        if "Other Short Term Investments" in balance_sheet_data.index:
+                            cash_and_investments = (
+                                cash_and_investments
+                                + balance_sheet_data.loc["Other Short Term Investments"]
+                            )
+
+                    else:
+                        cash_and_investments = None
+
+                    if cash_and_investments is not None:
+
+                        current_liabilities = balance_sheet_data.loc[
+                            "Current Liabilities"
+                        ]
+
+                        cash_ratio = (
+                            cash_and_investments / current_liabilities
+                        ).where(current_liabilities > 0).dropna()
+
+                        if not cash_ratio.empty:
+
+                            cash_ratio_summary = pd.DataFrame({
+                                "Financial Year": cash_ratio.index.strftime("%Y-%m-%d"),
+                                "Cash Ratio (x)": cash_ratio.values.round(2)
+                            })
+
+                            st.dataframe(
+                                cash_ratio_summary,
+                                hide_index=True,
+                                use_container_width=True
+                            )
+
+                        else:
+                            st.warning(
+                                "Cash ratio could not be calculated."
+                            )
+
+                    else:
+                        st.warning(
+                            "Cash and short-term investment data is unavailable."
+                        )
+
+                else:
+                    st.warning(
+                        "Current liabilities data is unavailable."
+                    )
                 # Identify Interest-Related Financial Fields
 
                 interest_rows = [
