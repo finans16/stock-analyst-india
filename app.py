@@ -1941,5 +1941,76 @@ if st.button("Fetch Financial Data"):
                 debt_weight = 25
                 cash_flow_weight = 25
 
+                # Financial Health Scoring Criteria
+
+                scoring_criteria = {
+
+                    "revenue_growth": {
+                        "higher_is_better": True,
+                        "thresholds": [0, 5, 10, 15]
+                    },
+
+                    "net_profit_margin": {
+                        "higher_is_better": True,
+                        "thresholds": [0, 5, 10, 20]
+                    },
+
+                    "ebit_margin": {
+                        "higher_is_better": True,
+                        "thresholds": [0, 5, 10, 20]
+                    },
+
+                    "roe": {
+                        "higher_is_better": True,
+                        "thresholds": [0, 5, 10, 20]
+                    },
+
+                    "roce": {
+                        "higher_is_better": True,
+                        "thresholds": [0, 5, 10, 20]
+                    },
+
+                    "current_ratio": {
+                        "higher_is_better": True,
+                        "thresholds": [0.5, 1, 1.5, 2]
+                    },
+
+                    "quick_ratio": {
+                        "higher_is_better": True,
+                        "thresholds": [0.5, 0.75, 1, 1.5]
+                    },
+
+                    "cash_ratio": {
+                        "higher_is_better": True,
+                        "thresholds": [0.1, 0.2, 0.5, 1]
+                    },
+
+                    "operating_cash_flow_ratio": {
+                        "higher_is_better": True,
+                        "thresholds": [0.1, 0.2, 0.5, 1]
+                    },
+
+                    "debt_to_equity": {
+                        "higher_is_better": False,
+                        "thresholds": [0.25, 0.5, 1, 2]
+                    },
+
+                    "interest_coverage": {
+                        "higher_is_better": True,
+                        "thresholds": [1, 2, 3, 5]
+                    },
+
+                    "operating_cash_flow_margin": {
+                        "higher_is_better": True,
+                        "thresholds": [0, 5, 10, 15]
+                    },
+
+                    "fcf_margin": {
+                        "higher_is_better": True,
+                        "thresholds": [0, 5, 10, 15]
+                    }
+                }
+        
+
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
