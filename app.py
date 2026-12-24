@@ -2178,6 +2178,97 @@ if st.button("Fetch Financial Data"):
                     hide_index=True,
                     use_container_width=True
                 )
+                
+                # Financial Health Category Mapping
+
+                category_metrics = {
+
+                    "Profitability": [
+                        "revenue_growth",
+                        "net_profit_margin",
+                        "ebit_margin",
+                        "roe",
+                        "roce"
+                    ],
+
+                    "Liquidity": [
+                        "current_ratio",
+                        "quick_ratio",
+                        "cash_ratio"
+                    ],
+
+                    "Debt": [
+                        "debt_to_equity",
+                        "interest_coverage"
+                    ],
+
+                    "Cash Flow": [
+                        "operating_cash_flow_ratio",
+                        "operating_cash_flow_margin",
+                        "fcf_margin"
+                    ]
+                }
+
+
+                # Calculate Financial Health Category Scores
+
+                category_scores = {}
+
+                for category, metrics in category_metrics.items():
+
+                    available_scores = [
+                        metric_scores[metric]
+                        for metric in metrics
+                        if metric_scores.get(metric) is not None
+                    ]
+
+                    if available_scores:
+
+                        category_scores[category] = round(
+                            sum(available_scores) / len(available_scores),
+                            2
+                        )
+
+                    else:
+
+                        category_scores[category] = None
+
+
+                # Display Financial Health Category Scores
+
+                st.subheader("Financial Health Category Scores")
+
+                category_summary = pd.DataFrame({
+
+                    "Category": list(category_scores.keys()),
+
+                    "Score (out of 100)": [
+                        category_scores[category]
+                        if category_scores[category] is not None
+                        else "Not Available"
+                        for category in category_scores
+                    ],
+
+                    "Available Metrics": [
+                        sum(
+                            metric_scores[metric] is not None
+                            for metric in category_metrics[category]
+                        )
+                        for category in category_scores
+                    ],
+
+                    "Total Metrics": [
+                        len(category_metrics[category])
+                        for category in category_scores
+                    ]
+
+                })
+
+                st.dataframe(
+                    category_summary,
+                    hide_index=True,
+                    use_container_width=True
+                )
 
 
         except Exception as e:
