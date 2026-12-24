@@ -2058,6 +2058,25 @@ if st.button("Fetch Financial Data"):
                             return 25
                         else:
                             return 0
+                # Prepare Latest Financial Metrics for Scoring
+
+                latest_metrics = {}
+
+                metric_data = {
+                    "revenue_growth": revenue_growth,
+                    "net_profit_margin": net_profit_margin,
+                    "ebit_margin": ebit_margin,
+                    "roe": roe,
+                    "roce": roce,
+                    "current_ratio": current_ratio,
+                    "quick_ratio": quick_ratio,
+                    "cash_ratio": cash_ratio,
+                    "operating_cash_flow_ratio": operating_cash_flow_ratio,
+                    "debt_to_equity": debt_to_equity,
+                    "interest_coverage": interest_coverage,
+                    "operating_cash_flow_margin": operating_cash_flow_margin,
+                    "fcf_margin": fcf_margin
+                }
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
