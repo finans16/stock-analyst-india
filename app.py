@@ -2060,22 +2060,76 @@ if st.button("Fetch Financial Data"):
                             return 0
                 # Prepare Latest Financial Metrics for Scoring
 
-                latest_metrics = {}
+                def get_latest_metric_value(metric):
+
+                    if metric is None:
+                        return None
+
+                    # Handle Pandas Series
+                    if isinstance(metric, pd.Series):
+
+                        metric = metric.dropna()
+
+                        if metric.empty:
+                            return None
+
+                        metric = metric.sort_index(ascending=False)
+
+                        return float(metric.iloc[0])
+
+                    # Handle ROE and ROCE result lists
+                    if isinstance(metric, list):
+
+                        if not metric:
+                            return None
+
+                        latest_row = max(
+                            metric,
+                            key=lambda row: pd.to_datetime(
+                                row["Financial Year"]
+                            )
+                        )
+
+                        for key, value in latest_row.items():
+
+                            if key != "Financial Year":
+                                return float(value)
+
+                        return None
+
+                    # Handle individual numeric values
+                    if pd.api.types.is_scalar(metric):
+
+                        if pd.isna(metric):
+                            return None
+
+                        return float(metric)
+
+                    return None
+
 
                 metric_data = {
-                    "revenue_growth": revenue_growth,
-                    "net_profit_margin": net_profit_margin,
-                    "ebit_margin": ebit_margin,
-                    "roe": roe,
-                    "roce": roce,
-                    "current_ratio": current_ratio,
-                    "quick_ratio": quick_ratio,
-                    "cash_ratio": cash_ratio,
-                    "operating_cash_flow_ratio": operating_cash_flow_ratio,
-                    "debt_to_equity": debt_to_equity,
-                    "interest_coverage": interest_coverage,
-                    "operating_cash_flow_margin": operating_cash_flow_margin,
-                    "fcf_margin": fcf_margin
+
+                    "revenue_growth": locals().get("revenue_growth"),
+                    "net_profit_margin": locals().get("net_profit_margin"),
+                    "ebit_margin": locals().get("ebit_margin"),
+                    "roe": locals().get("roe_results"),
+                    "roce": locals().get("roce_results"),
+                    "current_ratio": locals().get("current_ratio"),
+                    "quick_ratio": locals().get("quick_ratio"),
+                    "cash_ratio": locals().get("cash_ratio"),
+                    "operating_cash_flow_ratio": locals().get("operating_cash_flow_ratio"),
+                    "debt_to_equity": locals().get("debt_equity"),
+                    "interest_coverage": locals().get("interest_coverage"),
+                    "operating_cash_flow_margin": locals().get("ocf_margin"),
+                    "fcf_margin": locals().get("fcf_margin")
+                }
+
+                latest_metrics = {
+
+                    metric_name: get_latest_metric_value(metric_value)
+
+                    for metric_name, metric_value in metric_data.items()
                 }
 
         except Exception as e:
