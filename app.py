@@ -2280,37 +2280,62 @@ if st.button("Fetch Financial Data"):
                     "Cash Flow": cash_flow_weight
                 }
 
-                available_categories = {
+                # Calculate Metric-Level Data Coverage
 
-                    category: score
+                total_metrics_count = sum(
+                    len(metrics)
+                    for metrics in category_metrics.values()
+                )
 
-                    for category, score in category_scores.items()
+                available_metrics_count = sum(
+                    metric_scores[metric] is not None
+                    for metrics in category_metrics.values()
+                    for metric in metrics
+                )
 
-                    if score is not None
-                }
+                data_coverage = (
+                    available_metrics_count / total_metrics_count
+                ) * 100
+
+                # Adjust Category Weights Based on Data Availability
+
+                effective_category_weights = {}
+
+                for category, metrics in category_metrics.items():
+
+                    available_count = sum(
+                        metric_scores[metric] is not None
+                        for metric in metrics
+                    )
+
+                    category_coverage = (
+                        available_count / len(metrics)
+                    )
+
+                    effective_category_weights[category] = (
+                        category_weights[category] * category_coverage
+                    )
 
                 available_weight = sum(
-                    category_weights[category]
-                    for category in available_categories
+                    effective_category_weights.values()
                 )
+
+                # Calculate Overall Financial Health Score
 
                 if available_weight > 0:
 
                     overall_score = sum(
-                        available_categories[category]
-                        * category_weights[category]
-                        for category in available_categories
+                        category_scores[category]
+                        * effective_category_weights[category]
+                        for category in category_scores
+                        if category_scores[category] is not None
                     ) / available_weight
-
-                    data_coverage = (
-                        available_weight / total_weight
-                    ) * 100
 
                     st.divider()
 
                     st.subheader("Overall Financial Health Score")
 
-                    col1, col2 = st.columns(2)
+                    col1, col2, col3 = st.columns(3)
 
                     col1.metric(
                         "Financial Health Score",
@@ -2318,16 +2343,22 @@ if st.button("Fetch Financial Data"):
                     )
 
                     col2.metric(
-                        "Category Data Coverage",
+                        "Metric Data Coverage",
                         f"{data_coverage:.2f}%"
+                    )
+
+                    col3.metric(
+                        "Available Metrics",
+                        f"{available_metrics_count}/{total_metrics_count}"
                     )
 
                 else:
 
                     st.warning(
                         "Overall Financial Health Score "
-                        "cannot be calculated due to missing data."
+                        "cannot be calculated because all metrics are unavailable."
                     )
 
+        
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
