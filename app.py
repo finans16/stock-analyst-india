@@ -2411,8 +2411,69 @@ if st.button("Fetch Financial Data"):
                         f"{financial_health_status.lower()} financial health "
                         f"with an overall score of {overall_score:.2f}/100."
                     )
+                    
+                    # Metric-Level Strengths and Weaknesses
 
+                    st.subheader("Metric-Level Assessment")
 
+                    metric_display_names = {
+
+                        "revenue_growth": "Revenue Growth",
+                        "net_profit_margin": "Net Profit Margin",
+                        "ebit_margin": "EBIT Margin",
+                        "roe": "Return on Equity (ROE)",
+                        "roce": "Return on Capital Employed (ROCE)",
+                        "current_ratio": "Current Ratio",
+                        "quick_ratio": "Quick Ratio",
+                        "cash_ratio": "Cash Ratio",
+                        "operating_cash_flow_ratio": "Operating Cash Flow Ratio",
+                        "debt_to_equity": "Debt-to-Equity",
+                        "interest_coverage": "Interest Coverage",
+                        "operating_cash_flow_margin": "Operating Cash Flow Margin",
+                        "fcf_margin": "Free Cash Flow Margin"
+                    }
+
+                    strong_metrics = [
+                        metric
+                        for metric, score in metric_scores.items()
+                        if score is not None and score >= 75
+                    ]
+
+                    weak_metrics = [
+                        metric
+                        for metric, score in metric_scores.items()
+                        if score is not None and score <= 25
+                    ]
+
+                    st.markdown("**Strong-Scoring Metrics (75 or above)**")
+
+                    if strong_metrics:
+
+                        for metric in strong_metrics:
+
+                            st.success(
+                                f"{metric_display_names[metric]}: "
+                                f"{metric_scores[metric]}/100"
+                            )
+
+                    else:
+
+                        st.info("No metrics currently meet this threshold.")
+
+                    st.markdown("**Low-Scoring Metrics (25 or below)**")
+
+                    if weak_metrics:
+
+                        for metric in weak_metrics:
+
+                            st.warning(
+                                f"{metric_display_names[metric]}: "
+                                f"{metric_scores[metric]}/100"
+                            )
+
+                    else:
+
+                        st.info("No metrics currently meet this threshold.")
 
                 else:
 
