@@ -2269,7 +2269,65 @@ if st.button("Fetch Financial Data"):
                     hide_index=True,
                     use_container_width=True
                 )
+                
+                # Overall Financial Health Score
 
+                category_weights = {
+
+                    "Profitability": profitability_weight,
+                    "Liquidity": liquidity_weight,
+                    "Debt": debt_weight,
+                    "Cash Flow": cash_flow_weight
+                }
+
+                available_categories = {
+
+                    category: score
+
+                    for category, score in category_scores.items()
+
+                    if score is not None
+                }
+
+                available_weight = sum(
+                    category_weights[category]
+                    for category in available_categories
+                )
+
+                if available_weight > 0:
+
+                    overall_score = sum(
+                        available_categories[category]
+                        * category_weights[category]
+                        for category in available_categories
+                    ) / available_weight
+
+                    data_coverage = (
+                        available_weight / total_weight
+                    ) * 100
+
+                    st.divider()
+
+                    st.subheader("Overall Financial Health Score")
+
+                    col1, col2 = st.columns(2)
+
+                    col1.metric(
+                        "Financial Health Score",
+                        f"{overall_score:.2f} / 100"
+                    )
+
+                    col2.metric(
+                        "Category Data Coverage",
+                        f"{data_coverage:.2f}%"
+                    )
+
+                else:
+
+                    st.warning(
+                        "Overall Financial Health Score "
+                        "cannot be calculated due to missing data."
+                    )
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
