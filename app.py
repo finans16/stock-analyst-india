@@ -1941,6 +1941,18 @@ if st.button("Fetch Financial Data"):
                 debt_weight = 25
                 cash_flow_weight = 25
 
+                total_weight = (
+                    profitability_weight
+                    + liquidity_weight
+                    + debt_weight
+                    + cash_flow_weight
+                )
+
+                if total_weight != 100:
+                    st.error(
+                        "Financial health scoring weights must total 100."
+                    )
+
                 # Financial Health Scoring Criteria
 
                 scoring_criteria = {
