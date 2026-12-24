@@ -2022,7 +2022,42 @@ if st.button("Fetch Financial Data"):
                         "thresholds": [0, 5, 10, 15]
                     }
                 }
-        
+                
+                # Financial Metric Scoring Function
+
+                def calculate_metric_score(value, criteria):
+
+                    if pd.isna(value):
+                        return None
+
+                    thresholds = criteria["thresholds"]
+                    higher_is_better = criteria["higher_is_better"]
+
+                    if higher_is_better:
+
+                        if value <= thresholds[0]:
+                            return 0
+                        elif value <= thresholds[1]:
+                            return 25
+                        elif value <= thresholds[2]:
+                            return 50
+                        elif value <= thresholds[3]:
+                            return 75
+                        else:
+                            return 100
+
+                    else:
+
+                        if value <= thresholds[0]:
+                            return 100
+                        elif value <= thresholds[1]:
+                            return 75
+                        elif value <= thresholds[2]:
+                            return 50
+                        elif value <= thresholds[3]:
+                            return 25
+                        else:
+                            return 0
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
