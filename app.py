@@ -2559,8 +2559,7 @@ if st.button("Fetch Financial Data"):
 
                             st.write(explanation)
 
-                             if metric in metric_scores:
-
+                            if metric in metric_scores:
                                 st.write(
                                     f"Score: "
                                     f"{metric_scores[metric]}/100"
