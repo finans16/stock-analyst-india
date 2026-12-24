@@ -2131,6 +2131,54 @@ if st.button("Fetch Financial Data"):
 
                     for metric_name, metric_value in metric_data.items()
                 }
+                # Calculate Individual Financial Metric Scores
+
+                metric_scores = {}
+
+                for metric_name, metric_value in latest_metrics.items():
+
+                    if metric_value is not None:
+
+                        metric_scores[metric_name] = (
+                            calculate_metric_score(
+                                metric_value,
+                                scoring_criteria[metric_name]
+                            )
+                        )
+
+                    else:
+
+                        metric_scores[metric_name] = None
+
+
+                # Display Individual Metric Scores
+
+                st.subheader("Individual Financial Metric Scores")
+
+                metric_score_table = pd.DataFrame({
+
+                    "Financial Metric": list(metric_scores.keys()),
+
+                    "Latest Value": [
+                        latest_metrics[name]
+                        for name in metric_scores
+                    ],
+
+                    "Score (out of 100)": [
+                        metric_scores[name]
+                        if metric_scores[name] is not None
+                        else "Not Available"
+                        for name in metric_scores
+                    ]
+
+                })
+
+                st.dataframe(
+                    metric_score_table,
+                    hide_index=True,
+                    use_container_width=True
+                )
+
 
         except Exception as e:
             st.error(f"Unable to fetch financial data: {e}")
