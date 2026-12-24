@@ -2445,7 +2445,7 @@ if st.button("Fetch Financial Data"):
                         if score is not None and score <= 25
                     ]
 
-                    st.markdown("**Strong-Scoring Metrics (75 or above)**")
+                    st.markdown("**Higher-Scoring Metrics (75 or above)**")
 
                     if strong_metrics:
 
@@ -2460,7 +2460,7 @@ if st.button("Fetch Financial Data"):
 
                         st.info("No metrics currently meet this threshold.")
 
-                    st.markdown("**Low-Scoring Metrics (25 or below)**")
+                    st.markdown("**Lower-Scoring Metrics (25 or below)**")
 
                     if weak_metrics:
 
