@@ -2559,14 +2559,7 @@ if st.button("Fetch Financial Data"):
 
                             st.write(explanation)
 
-                            if metric in metric_values:
-
-                                st.write(
-                                    f"Latest Value: "
-                                    f"{metric_values[metric]:.2f}"
-                                )
-
-                            if metric in metric_scores:
+                             if metric in metric_scores:
 
                                 st.write(
                                     f"Score: "
