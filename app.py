@@ -2474,6 +2474,104 @@ if st.button("Fetch Financial Data"):
                     else:
 
                         st.info("No metrics currently meet this threshold.")
+                    
+                    # Financial Metric Explanation Guide
+
+                    st.divider()
+
+                    st.subheader("Financial Metric Explanation Guide")
+
+                    metric_explanations = {
+
+                        "revenue_growth": (
+                            "Measures how quickly the company's revenue "
+                            "is increasing or decreasing over time. "
+                            "Consistent growth can indicate business expansion."
+                        ),
+
+                        "net_profit_margin": (
+                            "Measures the percentage of revenue remaining "
+                            "as net profit after expenses and taxes. "
+                            "Higher margins can indicate better profitability."
+                        ),
+
+                        "ebit_margin": (
+                            "Measures operating profitability before interest "
+                            "and taxes relative to revenue."
+                        ),
+
+                        "roe": (
+                            "Measures how effectively the company generates "
+                            "profit using shareholders' equity."
+                        ),
+
+                        "roce": (
+                            "Measures how efficiently the company generates "
+                            "operating profit from the capital employed."
+                        ),
+
+                        "current_ratio": (
+                            "Compares current assets with current liabilities "
+                            "to assess short-term liquidity."
+                        ),
+
+                        "quick_ratio": (
+                            "Measures the ability to meet short-term liabilities "
+                            "using relatively liquid current assets."
+                        ),
+
+                        "cash_ratio": (
+                            "Measures the company's ability to meet current "
+                            "liabilities using cash and short-term investments."
+                        ),
+
+                        "operating_cash_flow_ratio": (
+                            "Compares operating cash flow with current "
+                            "liabilities to assess cash-based liquidity."
+                        ),
+
+                        "debt_to_equity": (
+                            "Compares total debt with shareholders' equity "
+                            "to assess financial leverage."
+                        ),
+
+                        "interest_coverage": (
+                            "Measures how many times operating earnings "
+                            "can cover interest expenses."
+                        ),
+
+                        "operating_cash_flow_margin": (
+                            "Measures the percentage of revenue converted "
+                            "into cash from operating activities."
+                        ),
+
+                        "fcf_margin": (
+                            "Measures free cash flow as a percentage of revenue "
+                            "after capital expenditure."
+                        )
+                    }
+
+                    for metric, explanation in metric_explanations.items():
+
+                        with st.expander(
+                            metric_display_names[metric]
+                        ):
+
+                            st.write(explanation)
+
+                            if metric in metric_values:
+
+                                st.write(
+                                    f"Latest Value: "
+                                    f"{metric_values[metric]:.2f}"
+                                )
+
+                            if metric in metric_scores:
+
+                                st.write(
+                                    f"Score: "
+                                    f"{metric_scores[metric]}/100"
+                                )
 
                 else:
 
