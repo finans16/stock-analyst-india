@@ -1671,7 +1671,7 @@ if st.button("Fetch Financial Data"):
                                 + equity.loc[previous_date]
                             ) / 2
 
-                            if average_equity != 0:
+                            if average_equity > 0:
 
                                 roe = (
                                     net_income.loc[current_date]
