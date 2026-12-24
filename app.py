@@ -2351,6 +2351,29 @@ if st.button("Fetch Financial Data"):
                         "Available Metrics",
                         f"{available_metrics_count}/{total_metrics_count}"
                     )
+                    
+                    # Financial Health Classification
+
+                    if overall_score >= 70:
+
+                        financial_health_status = "Strong"
+
+                    elif overall_score >= 50:
+
+                        financial_health_status = "Moderate"
+
+                    else:
+
+                        financial_health_status = "Weak"
+
+
+                    st.subheader("Financial Health Classification")
+
+                    st.metric(
+                        "Company Financial Health",
+                        financial_health_status
+                    )
+
 
                 else:
 
