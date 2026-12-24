@@ -1730,7 +1730,7 @@ if st.button("Fetch Financial Data"):
                                 + invested_capital.loc[previous_date]
                             ) / 2
 
-                            if average_capital != 0:
+                            if average_capital > 0:
 
                                 roce = (
                                     ebit.loc[current_date]
