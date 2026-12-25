@@ -1590,31 +1590,62 @@ if st.button("Fetch Financial Data"):
                     and "Net Income" in financial_data.index
                 ):
 
-                    revenue = financial_data.loc["Total Revenue"]
-                    net_income = financial_data.loc["Net Income"]
+                    revenue = financial_data.loc[
+                        "Total Revenue"
+                    ]
 
-                    net_profit_margin = (
-                        net_income / revenue * 100
+                    net_income = financial_data.loc[
+                        "Net Income"
+                    ]
+
+                    margin_data = pd.concat(
+                        [
+                            revenue.rename("Total Revenue"),
+                            net_income.rename("Net Income")
+                        ],
+                        axis=1
                     ).dropna()
 
-                    margin_summary = pd.DataFrame({
-                        "Financial Year": net_profit_margin.index.strftime("%Y-%m-%d"),
-                        "Net Profit Margin (%)": net_profit_margin.values.round(2)
-                    })
+                    # Only positive revenue is valid for margin calculation
+                    margin_data = margin_data[
+                        margin_data["Total Revenue"] > 0
+                    ]
 
-                    st.subheader("Annual Net Profit Margin")
+                    net_profit_margin = (
+                        margin_data["Net Income"]
+                        / margin_data["Total Revenue"]
+                    ) * 100
 
-                    st.dataframe(
-                        margin_summary,
-                        hide_index=True,
-                        use_container_width=True
-                    )
+                    net_profit_margin = net_profit_margin.replace(
+                        [float("inf"), float("-inf")],
+                        float("nan")
+                    ).dropna().sort_index()
+
+                    if not net_profit_margin.empty:
+
+                        margin_summary = pd.DataFrame({
+                            "Financial Year": net_profit_margin.index.strftime("%Y-%m-%d"),
+                            "Net Profit Margin (%)": net_profit_margin.values.round(2)
+                        })
+
+                        st.subheader("Annual Net Profit Margin")
+
+                        st.dataframe(
+                            margin_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning(
+                            "Net Profit Margin could not be calculated. "
+                            "Valid positive revenue and net income data are required."
+                        )
 
                 else:
                     st.warning(
                         "Net Income or Total Revenue data is unavailable."
-                    )
-                
+                    )                
                 
                 # Annual EBIT Margin
 
