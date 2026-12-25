@@ -1976,23 +1976,28 @@ if st.button("Fetch Financial Data"):
 
                     operating_cash_flow = cash_flow_data.loc[
                         "Operating Cash Flow"
-                    ].dropna()
+                    ]
 
                     revenue = financial_data.loc[
                         "Total Revenue"
-                    ].dropna()
+                    ]
 
-                    common_dates = operating_cash_flow.index.intersection(
-                        revenue.index
-                    )
+                    ocf_data = pd.concat(
+                        [
+                            operating_cash_flow.rename("Operating Cash Flow"),
+                            revenue.rename("Total Revenue")
+                        ],
+                        axis=1
+                    ).dropna().sort_index()
 
-                    valid_revenue_dates = common_dates[
-                        revenue.loc[common_dates] > 0
+                    # Only positive revenue is valid
+                    ocf_data = ocf_data[
+                        ocf_data["Total Revenue"] > 0
                     ]
 
                     ocf_margin = (
-                        operating_cash_flow.loc[valid_revenue_dates]
-                        / revenue.loc[valid_revenue_dates]
+                        ocf_data["Operating Cash Flow"]
+                        / ocf_data["Total Revenue"]
                     ) * 100
 
                     ocf_margin = ocf_margin.replace(
@@ -2000,18 +2005,26 @@ if st.button("Fetch Financial Data"):
                         float("nan")
                     ).dropna()
 
-                    ocf_summary = pd.DataFrame({
-                        "Financial Year": ocf_margin.index.strftime("%Y-%m-%d"),
-                        "Operating Cash Flow Margin (%)": ocf_margin.values.round(2)
-                    })
+                    if not ocf_margin.empty:
 
-                    st.subheader("Annual Operating Cash Flow Margin")
+                        ocf_summary = pd.DataFrame({
+                            "Financial Year": ocf_margin.index.strftime("%Y-%m-%d"),
+                            "Operating Cash Flow Margin (%)": ocf_margin.values.round(2)
+                        })
 
-                    st.dataframe(
-                        ocf_summary,
-                        hide_index=True,
-                        use_container_width=True
-                    )
+                        st.subheader("Annual Operating Cash Flow Margin")
+
+                        st.dataframe(
+                            ocf_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning(
+                            "Operating Cash Flow Margin could not be calculated. "
+                            "Valid operating cash flow and positive revenue data are required."
+                        )
 
                 else:
                     st.warning(
