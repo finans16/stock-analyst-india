@@ -1771,28 +1771,84 @@ if st.button("Fetch Financial Data"):
 
                     total_debt = balance_sheet_data.loc[
                         "Total Debt"
-                    ].dropna()
+                    ]
 
                     equity = balance_sheet_data.loc[
                         "Common Stock Equity"
-                    ].dropna()
+                    ]
 
-                    debt_equity = (
-                        total_debt / equity.replace(0, float("nan"))
+                    debt_equity_data = pd.concat(
+                        [
+                            total_debt.rename("Total Debt"),
+                            equity.rename("Common Stock Equity")
+                        ],
+                        axis=1
                     ).dropna()
 
-                    debt_equity_summary = pd.DataFrame({
-                        "Financial Year": debt_equity.index.strftime("%Y-%m-%d"),
-                        "Debt-to-Equity Ratio": debt_equity.values.round(2)
-                    })
+                    # Identify invalid or concerning financial conditions
+                    invalid_equity = debt_equity_data[
+                        debt_equity_data["Common Stock Equity"] <= 0
+                    ]
 
-                    st.subheader("Annual Debt-to-Equity Ratio")
+                    negative_debt = debt_equity_data[
+                        debt_equity_data["Total Debt"] < 0
+                    ]
 
-                    st.dataframe(
-                        debt_equity_summary,
-                        hide_index=True,
-                        use_container_width=True
+                    # Calculate D/E only when equity is positive
+                    valid_data = debt_equity_data[
+                        (debt_equity_data["Common Stock Equity"] > 0)
+                        & (debt_equity_data["Total Debt"] >= 0)
+                    ]
+
+                    debt_equity = (
+                        valid_data["Total Debt"]
+                        / valid_data["Common Stock Equity"]
                     )
+
+                    if not debt_equity.empty:
+
+                        debt_equity_summary = pd.DataFrame({
+                            "Financial Year": debt_equity.index.strftime("%Y-%m-%d"),
+                            "Debt-to-Equity Ratio": debt_equity.values.round(2)
+                        })
+
+                        st.subheader("Annual Debt-to-Equity Ratio")
+
+                        st.dataframe(
+                            debt_equity_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning(
+                            "No valid Debt-to-Equity ratios could be calculated. "
+                            "Positive shareholder equity and non-negative total debt are required."
+                        )
+
+                    # Display financial risk warnings
+                    if not invalid_equity.empty:
+
+                        warning_years = ", ".join(
+                            invalid_equity.index.strftime("%Y-%m-%d")
+                        )
+
+                        st.warning(
+                            f"Zero or negative shareholder equity detected "
+                            f"for: {warning_years}. "
+                            "Debt-to-Equity ratios for these periods are excluded."
+                        )
+
+                    if not negative_debt.empty:
+
+                        warning_years = ", ".join(
+                            negative_debt.index.strftime("%Y-%m-%d")
+                        )
+
+                        st.warning(
+                            f"Negative total debt data detected for: {warning_years}. "
+                            "Debt-to-Equity ratios for these periods are excluded."
+                        )
 
                 else:
                     st.warning(
