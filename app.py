@@ -1789,16 +1789,22 @@ if st.button("Fetch Financial Data"):
 
                     invested_capital = balance_sheet_data.loc[
                         "Invested Capital"
-                    ].dropna()
+                    ].dropna().sort_index()
 
-                    ebit = financial_data.loc["EBIT"].dropna()
+                    ebit = financial_data.loc[
+                        "EBIT"
+                    ].dropna()
 
                     roce_results = []
 
-                    for i in range(len(invested_capital.index) - 1):
+                    for i in range(1, len(invested_capital.index)):
 
+                        previous_date = invested_capital.index[i - 1]
                         current_date = invested_capital.index[i]
-                        previous_date = invested_capital.index[i + 1]
+
+                        # Only compare consecutive financial years
+                        if current_date.year - previous_date.year != 1:
+                            continue
 
                         if current_date in ebit.index:
 
@@ -1832,7 +1838,11 @@ if st.button("Fetch Financial Data"):
                         )
 
                     else:
-                        st.warning("Insufficient data to calculate ROCE.")
+                        st.warning(
+                            "Insufficient valid data to calculate ROCE. "
+                            "Positive average invested capital and consecutive "
+                            "annual balance-sheet data are required."
+                        )
 
                 else:
                     st.warning(
