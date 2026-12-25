@@ -1302,60 +1302,89 @@ if st.button("Fetch Financial Data"):
                     "Prepaid Assets"
                 ]
 
-                if all(
-                    field in balance_sheet_data.index
-                    for field in required_fields
-                ):
+                missing_fields = [
+                    field for field in required_fields
+                    if field not in balance_sheet_data.index
+                ]
 
-                    current_assets = balance_sheet_data.loc[
-                        "Current Assets"
+                if not missing_fields:
+
+                    quick_ratio_data = pd.concat(
+                        [
+                            balance_sheet_data.loc["Current Assets"].rename("Current Assets"),
+                            balance_sheet_data.loc["Current Liabilities"].rename("Current Liabilities"),
+                            balance_sheet_data.loc["Inventory"].rename("Inventory"),
+                            balance_sheet_data.loc["Prepaid Assets"].rename("Prepaid Assets")
+                        ],
+                        axis=1
+                    ).sort_index()
+
+                    # Identify years with incomplete data
+                    incomplete_years = quick_ratio_data[
+                        quick_ratio_data.isna().any(axis=1)
                     ]
 
-                    current_liabilities = balance_sheet_data.loc[
-                        "Current Liabilities"
-                    ]
+                    # Use only years with complete data
+                    valid_data = quick_ratio_data.dropna()
 
-                    inventory = balance_sheet_data.loc[
-                        "Inventory"
-                    ]
-
-                    prepaid_assets = balance_sheet_data.loc[
-                        "Prepaid Assets"
+                    valid_data = valid_data[
+                        (valid_data["Current Assets"] >= 0)
+                        & (valid_data["Current Liabilities"] > 0)
                     ]
 
                     quick_assets = (
-                        current_assets - inventory - prepaid_assets
-                    )
-
-                    valid_dates = (
-                        current_liabilities.notna()
-                        & (current_liabilities > 0)
-                        & quick_assets.notna()
+                        valid_data["Current Assets"]
+                        - valid_data["Inventory"]
+                        - valid_data["Prepaid Assets"]
                     )
 
                     quick_ratio = (
-                        quick_assets[valid_dates]
-                        / current_liabilities[valid_dates]
-                    ).dropna()
+                        quick_assets / valid_data["Current Liabilities"]
+                    )
 
-                    quick_ratio_summary = pd.DataFrame({
-                        "Financial Year": quick_ratio.index.strftime("%Y-%m-%d"),
-                        "Quick Ratio (x)": quick_ratio.values.round(2)
-                    })
+                    quick_ratio = quick_ratio.replace(
+                        [float("inf"), float("-inf")],
+                        float("nan")
+                    ).dropna()
 
                     st.subheader("Annual Quick Ratio")
 
-                    st.dataframe(
-                        quick_ratio_summary,
-                        hide_index=True,
-                        use_container_width=True
-                    )
+                    if not quick_ratio.empty:
+
+                        quick_ratio_summary = pd.DataFrame({
+                            "Financial Year": quick_ratio.index.strftime("%Y-%m-%d"),
+                            "Quick Ratio (x)": quick_ratio.values.round(2)
+                        })
+
+                        st.dataframe(
+                            quick_ratio_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning(
+                            "No valid Quick Ratio observations could be calculated."
+                        )
+
+                    if not incomplete_years.empty:
+
+                        warning_years = ", ".join(
+                            incomplete_years.index.strftime("%Y-%m-%d")
+                        )
+
+                        st.warning(
+                            f"Complete Quick Ratio data is unavailable for: "
+                            f"{warning_years}. These years have been excluded."
+                        )
 
                 else:
                     st.warning(
-                        "Required balance sheet data for Quick Ratio is unavailable."
+                        "Quick Ratio cannot be calculated because the following "
+                        "balance sheet fields are unavailable: "
+                        + ", ".join(missing_fields)
                     )
-
+                    
                 # Identify Cash-Related Balance Sheet Fields
 
                 cash_rows = [
