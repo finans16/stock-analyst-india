@@ -1720,7 +1720,7 @@ if st.button("Fetch Financial Data"):
 
                     equity = balance_sheet_data.loc[
                         "Common Stock Equity"
-                    ].dropna()
+                    ].dropna().sort_index()
 
                     net_income = financial_data.loc[
                         "Net Income"
@@ -1728,10 +1728,14 @@ if st.button("Fetch Financial Data"):
 
                     roe_results = []
 
-                    for i in range(len(equity.index) - 1):
+                    for i in range(1, len(equity.index)):
 
+                        previous_date = equity.index[i - 1]
                         current_date = equity.index[i]
-                        previous_date = equity.index[i + 1]
+
+                        # Only compare consecutive financial years
+                        if current_date.year - previous_date.year != 1:
+                            continue
 
                         if current_date in net_income.index:
 
@@ -1765,7 +1769,11 @@ if st.button("Fetch Financial Data"):
                         )
 
                     else:
-                        st.warning("Insufficient data to calculate ROE.")
+                        st.warning(
+                            "Insufficient valid data to calculate ROE. "
+                            "Positive average equity and consecutive annual "
+                            "balance-sheet data are required."
+                        )
 
                 else:
                     st.warning(
