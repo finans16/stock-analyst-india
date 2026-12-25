@@ -1874,12 +1874,19 @@ if st.button("Fetch Financial Data"):
                         revenue.index
                     )
 
+                    valid_revenue_dates = common_dates[
+                        revenue.loc[common_dates] > 0
+                    ]
+
                     ocf_margin = (
-                        operating_cash_flow.loc[common_dates]
-                        / revenue.loc[common_dates]
+                        operating_cash_flow.loc[valid_revenue_dates]
+                        / revenue.loc[valid_revenue_dates]
                     ) * 100
 
-                    ocf_margin = ocf_margin.dropna()
+                    ocf_margin = ocf_margin.replace(
+                        [float("inf"), float("-inf")],
+                        float("nan")
+                    ).dropna()
 
                     ocf_summary = pd.DataFrame({
                         "Financial Year": ocf_margin.index.strftime("%Y-%m-%d"),
