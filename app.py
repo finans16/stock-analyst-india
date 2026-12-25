@@ -1547,17 +1547,22 @@ if st.button("Fetch Financial Data"):
                         cash_flow_data,
                         use_container_width=True
                     )
-
+                
                 # Annual Revenue Growth
 
                 if "Total Revenue" in financial_data.index:
 
                     revenue = financial_data.loc[
                         "Total Revenue"
-                    ].dropna()
+                    ].dropna().sort_index()
 
                     revenue_growth = (
-                        revenue.pct_change(periods=-1) * 100
+                        revenue.pct_change() * 100
+                    )
+
+                    revenue_growth = revenue_growth.replace(
+                        [float("inf"), float("-inf")],
+                        float("nan")
                     ).dropna()
 
                     revenue_summary = pd.DataFrame({
@@ -1577,7 +1582,7 @@ if st.button("Fetch Financial Data"):
                     st.warning(
                         "Total Revenue data is unavailable."
                     )
-
+                    
                 # Annual Net Profit Margin
 
                 if (
