@@ -2040,35 +2040,55 @@ if st.button("Fetch Financial Data"):
 
                     free_cash_flow = cash_flow_data.loc[
                         "Free Cash Flow"
-                    ].dropna()
+                    ]
 
                     revenue = financial_data.loc[
                         "Total Revenue"
-                    ].dropna()
+                    ]
 
-                    common_dates = free_cash_flow.index.intersection(
-                        revenue.index
-                    )
+                    fcf_data = pd.concat(
+                        [
+                            free_cash_flow.rename("Free Cash Flow"),
+                            revenue.rename("Total Revenue")
+                        ],
+                        axis=1
+                    ).dropna().sort_index()
+
+                    # Only positive revenue is valid
+                    fcf_data = fcf_data[
+                        fcf_data["Total Revenue"] > 0
+                    ]
 
                     fcf_margin = (
-                        free_cash_flow.loc[common_dates]
-                        / revenue.loc[common_dates]
+                        fcf_data["Free Cash Flow"]
+                        / fcf_data["Total Revenue"]
                     ) * 100
 
-                    fcf_margin = fcf_margin.dropna()
+                    fcf_margin = fcf_margin.replace(
+                        [float("inf"), float("-inf")],
+                        float("nan")
+                    ).dropna()
 
-                    fcf_summary = pd.DataFrame({
-                        "Financial Year": fcf_margin.index.strftime("%Y-%m-%d"),
-                        "Free Cash Flow Margin (%)": fcf_margin.values.round(2)
-                    })
+                    if not fcf_margin.empty:
 
-                    st.subheader("Annual Free Cash Flow Margin")
+                        fcf_summary = pd.DataFrame({
+                            "Financial Year": fcf_margin.index.strftime("%Y-%m-%d"),
+                            "Free Cash Flow Margin (%)": fcf_margin.values.round(2)
+                        })
 
-                    st.dataframe(
-                        fcf_summary,
-                        hide_index=True,
-                        use_container_width=True
-                    )
+                        st.subheader("Annual Free Cash Flow Margin")
+
+                        st.dataframe(
+                            fcf_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning(
+                            "Free Cash Flow Margin could not be calculated. "
+                            "Valid free cash flow and positive revenue data are required."
+                        )
 
                 else:
                     st.warning(
