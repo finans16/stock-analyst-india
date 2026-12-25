@@ -2101,15 +2101,17 @@ if st.button("Fetch Financial Data"):
 
                     fcf_values = cash_flow_data.loc[
                         "Free Cash Flow"
-                    ].dropna()
+                    ].dropna().sort_index()
 
                     positive_years = (fcf_values > 0).sum()
                     negative_years = (fcf_values < 0).sum()
                     zero_years = (fcf_values == 0).sum()
 
+                    total_years = len(fcf_values)
+
                     st.subheader("Free Cash Flow Consistency")
 
-                    col1, col2, col3 = st.columns(3)
+                    col1, col2, col3, col4 = st.columns(4)
 
                     col1.metric(
                         "Positive FCF Years",
@@ -2126,11 +2128,16 @@ if st.button("Fetch Financial Data"):
                         int(zero_years)
                     )
 
+                    col4.metric(
+                        "Available Years",
+                        int(total_years)
+                    )
+
                 else:
                     st.warning(
                         "Free Cash Flow data is unavailable."
                     )
-
+                    
                 # Financial Health Assessment
 
                 st.divider()
