@@ -1156,39 +1156,56 @@ if st.button("Fetch Financial Data"):
 
                     current_assets = balance_sheet_data.loc[
                         "Current Assets"
-                    ].dropna()
+                    ]
 
                     current_liabilities = balance_sheet_data.loc[
                         "Current Liabilities"
-                    ].dropna()
+                    ]
 
-                    common_dates = current_assets.index.intersection(
-                        current_liabilities.index
-                    )
+                    current_ratio_data = pd.concat(
+                        [
+                            current_assets.rename("Current Assets"),
+                            current_liabilities.rename("Current Liabilities")
+                        ],
+                        axis=1
+                    ).dropna().sort_index()
 
-                    valid_dates = (
-                        current_liabilities.loc[common_dates] > 0
-                    )
-
-                    common_dates = common_dates[valid_dates]
+                    # Retain only valid financial observations
+                    current_ratio_data = current_ratio_data[
+                        (current_ratio_data["Current Assets"] >= 0)
+                        & (current_ratio_data["Current Liabilities"] > 0)
+                    ]
 
                     current_ratio = (
-                        current_assets.loc[common_dates]
-                        / current_liabilities.loc[common_dates]
+                        current_ratio_data["Current Assets"]
+                        / current_ratio_data["Current Liabilities"]
+                    )
+
+                    current_ratio = current_ratio.replace(
+                        [float("inf"), float("-inf")],
+                        float("nan")
                     ).dropna()
 
-                    current_ratio_summary = pd.DataFrame({
-                        "Financial Year": current_ratio.index.strftime("%Y-%m-%d"),
-                        "Current Ratio (x)": current_ratio.values.round(2)
-                    })
+                    if not current_ratio.empty:
 
-                    st.subheader("Annual Current Ratio")
+                        current_ratio_summary = pd.DataFrame({
+                            "Financial Year": current_ratio.index.strftime("%Y-%m-%d"),
+                            "Current Ratio (x)": current_ratio.values.round(2)
+                        })
 
-                    st.dataframe(
-                        current_ratio_summary,
-                        hide_index=True,
-                        use_container_width=True
-                    )
+                        st.subheader("Annual Current Ratio")
+
+                        st.dataframe(
+                            current_ratio_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning(
+                            "No valid Current Ratio observations could be calculated. "
+                            "Non-negative current assets and positive current liabilities are required."
+                        )
 
                 else:
                     st.warning(
