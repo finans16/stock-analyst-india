@@ -1495,39 +1495,57 @@ if st.button("Fetch Financial Data"):
                     and "Interest Expense" in financial_data.index
                 ):
 
-                    ebit = financial_data.loc["EBIT"].dropna()
+                    ebit = financial_data.loc[
+                        "EBIT"
+                    ]
 
                     interest_expense = financial_data.loc[
                         "Interest Expense"
-                    ].dropna()
+                    ]
 
-                    common_dates = ebit.index.intersection(
-                        interest_expense.index
-                    )
+                    icr_data = pd.concat(
+                        [
+                            ebit.rename("EBIT"),
+                            interest_expense.rename("Interest Expense")
+                        ],
+                        axis=1
+                    ).dropna().sort_index()
 
-                    valid_interest = (
-                        interest_expense.loc[common_dates] > 0
-                    )
-
-                    common_dates = common_dates[valid_interest]
+                    # Positive interest expense is required
+                    icr_data = icr_data[
+                        icr_data["Interest Expense"] > 0
+                    ]
 
                     interest_coverage = (
-                        ebit.loc[common_dates]
-                        / interest_expense.loc[common_dates]
+                        icr_data["EBIT"]
+                        / icr_data["Interest Expense"]
+                    )
+
+                    interest_coverage = interest_coverage.replace(
+                        [float("inf"), float("-inf")],
+                        float("nan")
                     ).dropna()
 
-                    icr_summary = pd.DataFrame({
-                        "Financial Year": interest_coverage.index.strftime("%Y-%m-%d"),
-                        "Interest Coverage Ratio (x)": interest_coverage.values.round(2)
-                    })
+                    if not interest_coverage.empty:
 
-                    st.subheader("Annual Interest Coverage Ratio")
+                        icr_summary = pd.DataFrame({
+                            "Financial Year": interest_coverage.index.strftime("%Y-%m-%d"),
+                            "Interest Coverage Ratio (x)": interest_coverage.values.round(2)
+                        })
 
-                    st.dataframe(
-                        icr_summary,
-                        hide_index=True,
-                        use_container_width=True
-                    )
+                        st.subheader("Annual Interest Coverage Ratio")
+
+                        st.dataframe(
+                            icr_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning(
+                            "Interest Coverage Ratio could not be calculated. "
+                            "Positive interest expense and valid EBIT data are required."
+                        )
 
                 else:
                     st.warning(
