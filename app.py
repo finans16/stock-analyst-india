@@ -1870,9 +1870,9 @@ if st.button("Fetch Financial Data"):
                             equity.rename("Common Stock Equity")
                         ],
                         axis=1
-                    ).dropna()
+                    ).dropna().sort_index()
 
-                    # Identify invalid or concerning financial conditions
+                    # Identify invalid financial conditions
                     invalid_equity = debt_equity_data[
                         debt_equity_data["Common Stock Equity"] <= 0
                     ]
@@ -1881,7 +1881,7 @@ if st.button("Fetch Financial Data"):
                         debt_equity_data["Total Debt"] < 0
                     ]
 
-                    # Calculate D/E only when equity is positive
+                    # Calculate D/E only with valid financial values
                     valid_data = debt_equity_data[
                         (debt_equity_data["Common Stock Equity"] > 0)
                         & (debt_equity_data["Total Debt"] >= 0)
@@ -1891,6 +1891,11 @@ if st.button("Fetch Financial Data"):
                         valid_data["Total Debt"]
                         / valid_data["Common Stock Equity"]
                     )
+
+                    debt_equity = debt_equity.replace(
+                        [float("inf"), float("-inf")],
+                        float("nan")
+                    ).dropna()
 
                     if not debt_equity.empty:
 
@@ -1926,6 +1931,7 @@ if st.button("Fetch Financial Data"):
                             "Debt-to-Equity ratios for these periods are excluded."
                         )
 
+                    # Display data-quality warning
                     if not negative_debt.empty:
 
                         warning_years = ", ".join(
@@ -1934,7 +1940,8 @@ if st.button("Fetch Financial Data"):
 
                         st.warning(
                             f"Negative total debt data detected for: {warning_years}. "
-                            "Debt-to-Equity ratios for these periods are excluded."
+                            "These values require data verification and are excluded "
+                            "from Debt-to-Equity calculations."
                         )
 
                 else:
