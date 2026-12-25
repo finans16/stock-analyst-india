@@ -1654,30 +1654,63 @@ if st.button("Fetch Financial Data"):
                     and "EBIT" in financial_data.index
                 ):
 
-                    revenue = financial_data.loc["Total Revenue"]
-                    ebit = financial_data.loc["EBIT"]
+                    revenue = financial_data.loc[
+                        "Total Revenue"
+                    ]
 
-                    ebit_margin = (
-                        ebit / revenue.replace(0, float("nan")) * 100
+                    ebit = financial_data.loc[
+                        "EBIT"
+                    ]
+
+                    ebit_data = pd.concat(
+                        [
+                            revenue.rename("Total Revenue"),
+                            ebit.rename("EBIT")
+                        ],
+                        axis=1
                     ).dropna()
 
-                    ebit_summary = pd.DataFrame({
-                        "Financial Year": ebit_margin.index.strftime("%Y-%m-%d"),
-                        "EBIT Margin (%)": ebit_margin.values.round(2)
-                    })
+                    # Only positive revenue is valid for margin calculation
+                    ebit_data = ebit_data[
+                        ebit_data["Total Revenue"] > 0
+                    ]
 
-                    st.subheader("Annual EBIT Margin")
+                    ebit_margin = (
+                        ebit_data["EBIT"]
+                        / ebit_data["Total Revenue"]
+                    ) * 100
 
-                    st.dataframe(
-                        ebit_summary,
-                        hide_index=True,
-                        use_container_width=True
-                    )
+                    ebit_margin = ebit_margin.replace(
+                        [float("inf"), float("-inf")],
+                        float("nan")
+                    ).dropna().sort_index()
+
+                    if not ebit_margin.empty:
+
+                        ebit_summary = pd.DataFrame({
+                            "Financial Year": ebit_margin.index.strftime("%Y-%m-%d"),
+                            "EBIT Margin (%)": ebit_margin.values.round(2)
+                        })
+
+                        st.subheader("Annual EBIT Margin")
+
+                        st.dataframe(
+                            ebit_summary,
+                            hide_index=True,
+                            use_container_width=True
+                        )
+
+                    else:
+                        st.warning(
+                            "EBIT Margin could not be calculated. "
+                            "Valid positive revenue and EBIT data are required."
+                        )
 
                 else:
                     st.warning(
                         "EBIT or Total Revenue data is unavailable."
                     )
+
                 # Annual Return on Equity (ROE)
 
                 if (
