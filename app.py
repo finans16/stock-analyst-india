@@ -1409,11 +1409,18 @@ if st.button("Fetch Financial Data"):
 
                 st.subheader("Annual Cash Ratio")
 
-                cash_ratio = None
+                cash_fields = [
+                    "Cash Cash Equivalents And Short Term Investments",
+                    "Cash And Cash Equivalents",
+                    "Other Short Term Investments"
+                ]
 
                 if "Current Liabilities" in balance_sheet_data.index:
 
-                    if "Cash Cash Equivalents And Short Term Investments" in balance_sheet_data.index:
+                    if (
+                        "Cash Cash Equivalents And Short Term Investments"
+                        in balance_sheet_data.index
+                    ):
 
                         cash_and_investments = balance_sheet_data.loc[
                             "Cash Cash Equivalents And Short Term Investments"
@@ -1421,28 +1428,60 @@ if st.button("Fetch Financial Data"):
 
                     elif "Cash And Cash Equivalents" in balance_sheet_data.index:
 
-                        cash_and_investments = (
-                            balance_sheet_data.loc["Cash And Cash Equivalents"]
-                        )
-
                         if "Other Short Term Investments" in balance_sheet_data.index:
-                            cash_and_investments = (
-                                cash_and_investments
-                                + balance_sheet_data.loc["Other Short Term Investments"]
+
+                            cash_data = pd.concat(
+                                [
+                                    balance_sheet_data.loc[
+                                        "Cash And Cash Equivalents"
+                                    ].rename("Cash"),
+                                    balance_sheet_data.loc[
+                                        "Other Short Term Investments"
+                                    ].rename("Short Term Investments")
+                                ],
+                                axis=1
                             )
+
+                            # Require both components to be available
+                            cash_and_investments = (
+                                cash_data["Cash"]
+                                + cash_data["Short Term Investments"]
+                            )
+
+                        else:
+                            cash_and_investments = balance_sheet_data.loc[
+                                "Cash And Cash Equivalents"
+                            ]
 
                     else:
                         cash_and_investments = None
 
                     if cash_and_investments is not None:
 
-                        current_liabilities = balance_sheet_data.loc[
-                            "Current Liabilities"
+                        cash_ratio_data = pd.concat(
+                            [
+                                cash_and_investments.rename("Cash and Investments"),
+                                balance_sheet_data.loc[
+                                    "Current Liabilities"
+                                ].rename("Current Liabilities")
+                            ],
+                            axis=1
+                        ).dropna().sort_index()
+
+                        valid_data = cash_ratio_data[
+                            (cash_ratio_data["Cash and Investments"] >= 0)
+                            & (cash_ratio_data["Current Liabilities"] > 0)
                         ]
 
                         cash_ratio = (
-                            cash_and_investments / current_liabilities
-                        ).where(current_liabilities > 0).dropna()
+                            valid_data["Cash and Investments"]
+                            / valid_data["Current Liabilities"]
+                        )
+
+                        cash_ratio = cash_ratio.replace(
+                            [float("inf"), float("-inf")],
+                            float("nan")
+                        ).dropna()
 
                         if not cash_ratio.empty:
 
@@ -1459,7 +1498,7 @@ if st.button("Fetch Financial Data"):
 
                         else:
                             st.warning(
-                                "Cash ratio could not be calculated."
+                                "No valid Cash Ratio observations could be calculated."
                             )
 
                     else:
