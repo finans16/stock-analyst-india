@@ -1113,6 +1113,12 @@ if st.button("Fetch Financial Data"):
                 "Unknown"
             )
 
+            if company_sector == "Unknown" or company_industry == "Unknown":
+                st.warning(
+                    "Sector or industry information is unavailable. "
+                    "Sector-specific financial analysis cannot be applied."
+                )
+
             st.subheader("Company Information")
 
             col1, col2, col3 = st.columns(3)
