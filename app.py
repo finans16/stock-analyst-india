@@ -1229,9 +1229,29 @@ if st.button("Fetch Financial Data"):
                         "Current Liabilities"
                     ]
 
+                    ocf_ratio_data = pd.concat(
+                        [
+                            operating_cash_flow.rename("Operating Cash Flow"),
+                            current_liabilities.rename("Current Liabilities")
+                        ],
+                        axis=1
+                    ).dropna().sort_index()
+
+                    # Current liabilities must be positive
+                    valid_data = ocf_ratio_data[
+                        ocf_ratio_data["Current Liabilities"] > 0
+                    ]
+
+                    # Preserve negative operating cash flow
                     operating_cash_flow_ratio = (
-                        operating_cash_flow / current_liabilities
-                    ).where(current_liabilities > 0).dropna()
+                        valid_data["Operating Cash Flow"]
+                        / valid_data["Current Liabilities"]
+                    )
+
+                    operating_cash_flow_ratio = operating_cash_flow_ratio.replace(
+                        [float("inf"), float("-inf")],
+                        float("nan")
+                    ).dropna()
 
                     if not operating_cash_flow_ratio.empty:
 
@@ -1248,13 +1268,15 @@ if st.button("Fetch Financial Data"):
 
                     else:
                         st.warning(
-                            "Operating cash flow ratio could not be calculated."
+                            "Operating cash flow ratio could not be calculated "
+                            "because no valid observations were available."
                         )
 
                 else:
                     st.warning(
                         "Operating cash flow or current liabilities data is unavailable."
                     )
+
                 # Identify Inventory-Related Balance Sheet Fields
 
                 inventory_rows = [
