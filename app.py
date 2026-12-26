@@ -2674,20 +2674,27 @@ if st.button("Fetch Financial Data"):
                         f"{available_metrics_count}/{total_metrics_count}"
                     )
                     
-                    # Financial Health Classification
+                                        # Financial Health Classification
 
-                    if overall_score >= 70:
+                    minimum_data_coverage = 80
 
-                        financial_health_status = "Strong"
+                    if data_coverage >= minimum_data_coverage:
 
-                    elif overall_score >= 50:
+                        if overall_score >= 70:
 
-                        financial_health_status = "Moderate"
+                            financial_health_status = "Strong"
+
+                        elif overall_score >= 50:
+
+                            financial_health_status = "Moderate"
+
+                        else:
+
+                            financial_health_status = "Weak"
 
                     else:
 
-                        financial_health_status = "Weak"
-
+                        financial_health_status = "Insufficient Data"
 
                     st.subheader("Financial Health Classification")
 
@@ -2695,6 +2702,13 @@ if st.button("Fetch Financial Data"):
                         "Company Financial Health",
                         financial_health_status
                     )
+
+                    if data_coverage < minimum_data_coverage:
+
+                        st.warning(
+                            "Financial health classification is withheld "
+                            "because metric data coverage is below 80%."
+                        )
                     
                     # Financial Health Insights
 
@@ -2734,11 +2748,21 @@ if st.button("Fetch Financial Data"):
                             "Insufficient category data to generate financial health insights."
                         )
 
-                    st.markdown(
-                        f"**Overall Assessment:** The company has "
-                        f"{financial_health_status.lower()} financial health "
-                        f"with an overall score of {overall_score:.2f}/100."
-                    )
+                    if data_coverage >= minimum_data_coverage:
+
+                        st.markdown(
+                            f"**Overall Assessment:** The company has "
+                            f"{financial_health_status.lower()} financial health "
+                            f"with an overall score of {overall_score:.2f}/100."
+                        )
+
+                    else:
+
+                        st.markdown(
+                            f"**Overall Assessment:** Classification withheld "
+                            f"due to insufficient metric data coverage. "
+                            f"The provisional score is {overall_score:.2f}/100."
+                        )
                     
                     # Metric-Level Strengths and Weaknesses
 
