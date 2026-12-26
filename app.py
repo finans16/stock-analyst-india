@@ -1045,6 +1045,26 @@ if nse_data is not None:
 
                     col1, col2, col3 = st.columns(3)
 
+                    col1.metric(
+                        "Company",
+                        company_name
+                    )
+                    
+                    col2.metric(
+                        "Sector",
+                        company_sector
+                    )
+                    
+                    col3.metric(
+                        "Industry",
+                        company_industry
+                    )
+                    
+                    st.metric(
+                        "Business Group",
+                        business_group
+                    )
+
                     col1.metric("Matched", int(matched))
                     col2.metric("Mismatched", int(mismatched))
                     col3.metric("Unavailable", int(unavailable))
