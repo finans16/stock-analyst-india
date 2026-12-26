@@ -1113,6 +1113,96 @@ if st.button("Fetch Financial Data"):
                 "Unknown"
             )
 
+            # Automatic Business Sector Classification
+
+            sector_text = company_sector.lower()
+            industry_text = company_industry.lower()
+
+            if "bank" in industry_text:
+
+                business_group = "Banking"
+
+            elif "insurance" in industry_text:
+
+                business_group = "Insurance"
+
+            elif any(
+                keyword in industry_text
+                for keyword in [
+                    "credit services",
+                    "mortgage finance",
+                    "consumer finance"
+                ]
+            ):
+
+                business_group = "NBFC"
+
+            elif (
+                "technology" in sector_text
+                or any(
+                    keyword in industry_text
+                    for keyword in [
+                        "software",
+                        "information technology",
+                        "it services"
+                    ]
+                )
+            ):
+
+                business_group = "IT & Technology"
+
+            elif (
+                "energy" in sector_text
+                or "oil & gas" in industry_text
+                or "renewable energy" in industry_text
+            ):
+
+                business_group = "Energy"
+
+            elif (
+                "healthcare" in sector_text
+                or any(
+                    keyword in industry_text
+                    for keyword in [
+                        "pharmaceutical",
+                        "biotechnology",
+                        "medical care"
+                    ]
+                )
+            ):
+
+                business_group = "Pharmaceuticals & Healthcare"
+
+            elif (
+                "consumer defensive" in sector_text
+                or "consumer cyclical" in sector_text
+                or "consumer goods" in industry_text
+            ):
+
+                business_group = "FMCG & Consumer"
+
+            elif any(
+                keyword in industry_text
+                for keyword in [
+                    "engineering & construction",
+                    "infrastructure",
+                    "building materials"
+                ]
+            ):
+
+                business_group = "Infrastructure & Construction"
+
+            elif (
+                "industrials" in sector_text
+                or "basic materials" in sector_text
+            ):
+
+                business_group = "Manufacturing"
+
+            else:
+
+                business_group = "Other / Unclassified"
+
             if company_sector == "Unknown" or company_industry == "Unknown":
                 st.warning(
                     "Sector or industry information is unavailable. "
