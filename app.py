@@ -2700,33 +2700,39 @@ if st.button("Fetch Financial Data"):
 
                     st.subheader("Financial Health Insights")
 
-                    strongest_category = max(
-                        category_scores,
-                        key=lambda category: (
-                            category_scores[category]
-                            if category_scores[category] is not None
-                            else -1
+                    available_categories = {
+                        category: score
+                        for category, score in category_scores.items()
+                        if score is not None
+                    }
+
+                    if available_categories:
+
+                        strongest_category = max(
+                            available_categories,
+                            key=available_categories.get
                         )
-                    )
 
-                    weakest_category = min(
-                        category_scores,
-                        key=lambda category: (
-                            category_scores[category]
-                            if category_scores[category] is not None
-                            else 101
+                        weakest_category = min(
+                            available_categories,
+                            key=available_categories.get
                         )
-                    )
 
-                    st.markdown(
-                        f"**Strongest Area:** {strongest_category} "
-                        f"({category_scores[strongest_category]:.2f}/100)"
-                    )
+                        st.markdown(
+                            f"**Strongest Area:** {strongest_category} "
+                            f"({category_scores[strongest_category]:.2f}/100)"
+                        )
 
-                    st.markdown(
-                        f"**Area Requiring Attention:** {weakest_category} "
-                        f"({category_scores[weakest_category]:.2f}/100)"
-                    )
+                        st.markdown(
+                            f"**Area Requiring Attention:** {weakest_category} "
+                            f"({category_scores[weakest_category]:.2f}/100)"
+                        )
+
+                    else:
+
+                        st.warning(
+                            "Insufficient category data to generate financial health insights."
+                        )
 
                     st.markdown(
                         f"**Overall Assessment:** The company has "
