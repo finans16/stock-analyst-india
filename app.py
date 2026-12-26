@@ -1094,6 +1094,44 @@ if st.button("Fetch Financial Data"):
                 f"{fundamental_symbol.strip().upper()}.NS"
             )
 
+             # Fetch Company Information
+
+            stock_info = stock.info
+
+            company_name = stock_info.get(
+                "longName",
+                fundamental_symbol.strip().upper()
+            )
+
+            company_sector = stock_info.get(
+                "sector",
+                "Unknown"
+            )
+
+            company_industry = stock_info.get(
+                "industry",
+                "Unknown"
+            )
+
+            st.subheader("Company Information")
+
+            col1, col2, col3 = st.columns(3)
+
+            col1.metric(
+                "Company",
+                company_name
+            )
+
+            col2.metric(
+                "Sector",
+                company_sector
+            )
+
+            col3.metric(
+                "Industry",
+                company_industry
+            )
+            
             financial_data = stock.financials
             balance_sheet_data = stock.balance_sheet
             cash_flow_data = stock.cashflow
