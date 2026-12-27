@@ -2004,6 +2004,12 @@ if st.button("Fetch Financial Data"):
                     net_income = financial_data.loc[
                         "Net Income"
                     ].dropna()
+                    
+                    st.write("ROE Validation - Equity Data")
+                    st.write(equity)
+
+                    st.write("ROE Validation - Net Income Data")
+                    st.write(net_income)
 
                     roe_results = []
 
