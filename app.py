@@ -2538,6 +2538,27 @@ if st.button("Fetch Financial Data"):
                         st.error(
                             f"{sector} scoring weights must total 100."
                         )
+
+                # Select Sector-Specific Scoring Configuration
+
+                selected_sector_config = sector_scoring_config.get(
+                    business_group
+                )
+
+                if selected_sector_config is not None:
+
+                    st.info(
+                        f"Sector-specific scoring configuration loaded: "
+                        f"{business_group}"
+                    )
+
+                else:
+
+                    st.warning(
+                        f"No sector-specific scoring configuration available "
+                        f"for {business_group}. "
+                        "General financial scoring will be used."
+                    )
                 
                 # Financial Metric Scoring Function
 
