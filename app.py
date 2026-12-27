@@ -2498,6 +2498,32 @@ if st.button("Fetch Financial Data"):
                         "thresholds": [0, 5, 10, 15]
                     }
                 }
+
+                # Sector-Specific Financial Scoring Configuration
+
+                sector_scoring_config = {
+
+                    "Banking": {
+
+                        "metric_weights": {
+
+                            "roe": 10,
+                            "roa": 15,
+                            "nim": 15,
+                            "gross_npa": 15,
+                            "net_npa": 10,
+                            "car": 15,
+                            "cost_to_income": 10,
+                            "casa_ratio": 10,
+                            "credit_to_deposit": 10
+
+                        },
+
+                        "total_weight": 100
+
+                    }
+
+                }
                 
                 # Financial Metric Scoring Function
 
