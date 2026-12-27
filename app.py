@@ -2524,6 +2524,20 @@ if st.button("Fetch Financial Data"):
                     }
 
                 }
+
+                # Validate Sector-Specific Scoring Weights
+
+                for sector, config in sector_scoring_config.items():
+
+                    sector_total_weight = sum(
+                        config["metric_weights"].values()
+                    )
+
+                    if sector_total_weight != 100:
+
+                        st.error(
+                            f"{sector} scoring weights must total 100."
+                        )
                 
                 # Financial Metric Scoring Function
 
