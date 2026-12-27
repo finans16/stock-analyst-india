@@ -2514,8 +2514,8 @@ if st.button("Fetch Financial Data"):
                             "net_npa": 10,
                             "car": 15,
                             "cost_to_income": 10,
-                            "casa_ratio": 10,
-                            "credit_to_deposit": 10
+                            "casa_ratio": 5,
+                            "credit_to_deposit": 5
 
                         },
 
