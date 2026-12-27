@@ -1059,11 +1059,6 @@ if nse_data is not None:
                         "Industry",
                         company_industry
                     )
-                    
-                    st.metric(
-                        "Business Group",
-                        business_group
-                    )
 
                     col1.metric("Matched", int(matched))
                     col2.metric("Mismatched", int(mismatched))
@@ -1246,6 +1241,11 @@ if st.button("Fetch Financial Data"):
             col3.metric(
                 "Industry",
                 company_industry
+            )
+
+            st.metric(
+                "Business Group",
+                business_group
             )
             
             financial_data = stock.financials
